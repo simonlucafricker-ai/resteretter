@@ -58,6 +58,34 @@ function toast(message, kind = 'ok') {
   toastTimer = setTimeout(() => { el.className = ''; }, kind === 'error' ? 6000 : 3500);
 }
 
+/**
+ * Eigene Sicherheitsabfrage statt window.confirm().
+ * Grund (Bug B-05): Manche Browser – z.B. eingebettete Browser oder mit «Dialoge blockieren» – unterdrücken
+ * confirm() still und liefern immer «Nein». Dann passierte beim Stornieren einfach nichts.
+ * Liefert ein Promise<boolean>: true = bestätigt.
+ */
+function confirmDialog(message, { confirmLabel = 'Ja', cancelLabel = 'Abbrechen', danger = true } = {}) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
+    const close = (result) => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      previousFocus?.focus?.();
+      resolve(result);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(false); };
+    const yes = h('button', { class: `btn ${danger ? 'danger-solid' : 'primary'}`, onClick: () => close(true) }, confirmLabel);
+    const no = h('button', { class: 'btn ghost', onClick: () => close(false) }, cancelLabel);
+    const overlay = h('div', { class: 'modal-overlay', onClick: (e) => { if (e.target === overlay) close(false); } },
+      h('div', { class: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'modal-msg' },
+        h('p', { id: 'modal-msg' }, message),
+        h('div', { class: 'modal-actions' }, no, yes)));
+    document.addEventListener('keydown', onKey);
+    document.body.append(overlay);
+    no.focus();   // sichere Wahl vorausgewählt: Enter bricht ab
+  });
+}
+
 /** Führt eine Aktion aus, sperrt den Button währenddessen und zeigt Fehler als Toast. */
 async function act(button, fn) {
   if (button) button.disabled = true;
@@ -168,8 +196,9 @@ async function renderDemoBar() {
       h('button', { class: 'btn tiny', onClick: setTime({ reset: true }) }, 'Echtzeit'),
       h('button', {
         class: 'btn tiny warn', onClick: async (e) => {
-          if (!confirm('Alle Daten löschen und frische Demo-Daten anlegen?')) return;
-          await act(e.currentTarget, async () => {
+          const btn = e.currentTarget;
+          if (!await confirmDialog('Alle Daten löschen und frische Demo-Daten anlegen?', { confirmLabel: 'Zurücksetzen' })) return;
+          await act(btn, async () => {
             await api('/api/demo/reset', { method: 'POST' });
             state.user = null; await renderDemoBar(); go('/login'); toast('Demo-Daten zurückgesetzt');
           });
@@ -229,9 +258,10 @@ async function viewMenuplan(main, query) {
         pill(order.status === 'picked_up' ? '✓ Abgeholt' : '✓ Vorbestellt', 'ok'),
         order.status === 'active' ? h('a', { class: 'btn ghost small', href: '#/codes' }, 'Abhol-Code') : null,
         day.ordering_open && order.status === 'active' ? h('button', {
-          class: 'btn danger small', onClick: (e) => {
-            if (!confirm(`Vorbestellung «${menu.name}» stornieren?`)) return;
-            act(e.currentTarget, async () => {
+          class: 'btn danger small', onClick: async (e) => {
+            const btn = e.currentTarget;
+            if (!await confirmDialog(`Vorbestellung «${menu.name}» stornieren?`, { confirmLabel: 'Stornieren' })) return;
+            act(btn, async () => {
               await api(`/api/preorders/${order.id}`, { method: 'DELETE' });
               toast('Vorbestellung storniert'); reload();
             });
@@ -331,9 +361,10 @@ async function viewRescue(main) {
         h('div', { class: 'code' }, mine.pickup_code),
         mine.status === 'picked_up' ? pill('✓ Abgeholt', 'ok') : h('p', {}, `Bitte zwischen ${o.pickup_from} und ${o.pickup_until} Uhr abholen.`),
         mine.status === 'active' && o.open ? h('button', {
-          class: 'btn danger small', onClick: (e) => {
-            if (!confirm('Reservation stornieren? Die Portion wird wieder freigegeben.')) return;
-            act(e.currentTarget, async () => {
+          class: 'btn danger small', onClick: async (e) => {
+            const btn = e.currentTarget;
+            if (!await confirmDialog('Reservation stornieren? Die Portion wird wieder für andere freigegeben.', { confirmLabel: 'Stornieren' })) return;
+            act(btn, async () => {
               await api(`/api/rescue-reservations/${mine.id}`, { method: 'DELETE' });
               toast('Reservation storniert'); render();
             });
@@ -471,9 +502,10 @@ async function viewKitchenMenus(main, query) {
           day.date >= plan.today ? h('div', { class: 'actions' },
             h('button', { class: 'btn ghost small', onClick: () => showForm(m) }, 'Bearbeiten'),
             h('button', {
-              class: 'btn danger small', onClick: (e) => {
-                if (!confirm(`«${m.name}» löschen?`)) return;
-                act(e.currentTarget, async () => { await api(`/api/menus/${m.id}`, { method: 'DELETE' }); toast('Menü gelöscht'); reload(); });
+              class: 'btn danger small', onClick: async (e) => {
+                const btn = e.currentTarget;
+                if (!await confirmDialog(`Menü «${m.name}» löschen?`, { confirmLabel: 'Löschen' })) return;
+                act(btn, async () => { await api(`/api/menus/${m.id}`, { method: 'DELETE' }); toast('Menü gelöscht'); reload(); });
               },
             }, 'Löschen')) : null)))))));
   showForm();

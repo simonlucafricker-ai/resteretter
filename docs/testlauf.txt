@@ -3,6 +3,12 @@ test_rules.py::test_rettungspreis_wird_auf_10_rappen_gerundet PASSED
 test_rules.py::test_abholcode_format PASSED
 test_rules.py::test_code_normalisierung PASSED
 test_rules.py::test_anzeigename_aus_email PASSED
+test_server_setup.py::test_uhr_rechnet_in_schweizer_zeit_auch_auf_utc_servern PASSED
+test_server_setup.py::test_demo_uhr_gilt_fuer_alle_server_prozesse PASSED
+test_server_setup.py::test_ohne_demo_modus_kein_versatz PASSED
+test_server_setup.py::test_session_schluessel_wird_einmal_erzeugt_und_wiederverwendet PASSED
+test_server_setup.py::test_demo_daten_werden_nur_einmal_angelegt PASSED
+test_server_setup.py::test_wsgi_startet_app_mit_demo_daten PASSED
 test_us01_menuplan.py::test_ak1_wochenplan_zeigt_montag_bis_freitag PASSED
 test_us01_menuplan.py::test_ak2_menue_enthaelt_preis_und_allergene PASSED
 test_us01_menuplan.py::test_ak3_bestellstatus_pro_tag PASSED
@@ -69,4 +75,4 @@ test_us14_tally.py::test_ak2_werte_ueberschreiben PASSED
 test_us14_tally.py::test_ak3_plausibilitaet PASSED
 test_us14_tally.py::test_ak4_keine_erfassung_fuer_zukuenftige_tage PASSED
 test_us14_tally.py::test_ak5_app_ausgaben_als_vorschlag PASSED
-============================= 71 passed in 4.51s ==============================
+============================= 77 passed in 4.99s ==============================

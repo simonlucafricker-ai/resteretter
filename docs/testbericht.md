@@ -1,6 +1,6 @@
 # Testbericht MVP – ResteRetter
 
-**Stand:** 24.11.2026 · **Umgebung:** Windows 11, Python 3.13, Flask 3, Chromium · **Ergebnis:** 71 von 71 automatisierten Tests bestanden
+**Stand:** 26.11.2026 · **Umgebung:** Windows 11, Python 3.13, Flask 3, Chromium · **Ergebnis:** 77 von 77 automatisierten Tests bestanden (71 Story-/Regel-Tests + 6 Tests für den Server-Betrieb in `test_server_setup.py`)
 
 ## 1. Automatisierte Tests (pytest)
 
@@ -19,7 +19,8 @@ Bestellschluss und die Abholzeit reproduzierbar testbar. Vollständige Liste: [`
 | `test_us11_summary.py` | US-11 | 4 | ✅ |
 | `test_us13_pickup.py` | US-13 | 8 | ✅ |
 | `test_us14_tally.py` | US-14 | 5 | ✅ |
-| **Total** | | **71** | **71 bestanden** |
+| `test_server_setup.py` | Betrieb: Zeitzone, Demo-Uhr, Schlüssel, wsgi.py | 6 | ✅ |
+| **Total** | | **77** | **77 bestanden** |
 
 Ausführen: `py -m pytest` (im Ordner `resteretter`).
 
@@ -49,6 +50,11 @@ Durchgespielt im Demo-Modus mit simulierter Uhrzeit:
 | B-02 | Auf der Küchen-Übersicht und auf «Reste freigeben» erschien der Text «null» | Manueller Browser-Test | Optionale Abschnitte (`null`) wurden direkt an `replaceChildren()` übergeben | Hilfsfunktion `setView()` filtert leere Abschnitte | ✅ behoben |
 | B-03 | Küchentabellen ragten auf dem Handy über den Bildschirmrand, Name in der Kopfzeile brach um | Manueller Test mit 375 px Breite | Tabellen ohne Scroll-Container | Tabellen scrollen auf kleinen Bildschirmen horizontal, Name ausgeblendet | ✅ behoben |
 | B-04 | An der Kasse wurde «Zu verrechnen» auch bei ungültigen Codes angezeigt | Manueller Test | fehlende Bedingung | Preis nur bei gültigem Code | ✅ behoben |
+| B-05 | «Stornieren» (Vorbestellung und Reservation), «Menü löschen» und «Daten zurücksetzen» taten in manchen Browsern nichts | Rückmeldung aus dem Team-Test (26.11.) – Server-Log zeigte keine Anfrage, Browser-Konsole: «confirm() suppressed» | Die Sicherheitsabfrage nutzte `window.confirm()`. Browser, die Dialoge blockieren (z.B. eingebettete Browser), liefern still «Nein» | Eigener Bestätigungsdialog `confirmDialog()` in der App, unabhängig von Browser-Einstellungen | ✅ behoben, im Browser nachgetestet |
+
+**Learning aus B-05:** Die automatisierten Tests prüfen die Server-Logik (Stornieren war dort korrekt),
+nicht das Verhalten im Browser. Fehler in der Oberfläche fallen nur im manuellen Test auf – ein Argument
+für Usability-Tests mit echten Nutzerinnen und Nutzern in M4.
 
 ## 4. Nicht getestet / bekannte Einschränkungen
 
