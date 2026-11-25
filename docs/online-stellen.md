@@ -12,10 +12,24 @@ Auf <https://www.pythonanywhere.com> ein Gratis-Konto (**Beginner**) anlegen. De
 der Adresse, z.B. `resteretter7` → `resteretter7.pythonanywhere.com`. Im Folgenden steht **`BENUTZER`**
 für diesen Namen.
 
-## 2. ZIP hochladen und entpacken
+## 2. Code auf den Server holen
 
-1. Oben auf **Files** → orangen Upload-Knopf → `ResteRetter_MVP_Gruppe7.zip` hochladen (liegt dann in `/home/BENUTZER/`).
-2. Oben auf **Consoles** → **Bash** öffnen und eingeben:
+Oben auf **Consoles** → **Bash** öffnen. Dann **eine** der beiden Varianten:
+
+**Variante A – von GitHub (empfohlen, Updates mit einem Befehl):**
+
+```bash
+git clone https://github.com/simonlucafricker-ai/resteretter.git
+cd resteretter
+```
+
+Ist das Repository privat, fragt Git nach Benutzername und Passwort. Als «Passwort» gibt man **nicht** das
+GitHub-Passwort ein, sondern einen *Personal Access Token*: auf GitHub unter *Settings → Developer settings →
+Personal access tokens → Fine-grained tokens* einen Token nur für das Repository `resteretter` mit Leserecht
+(*Contents: Read-only*) erstellen. Den Token selbst eintippen und nirgends speichern oder weitergeben.
+
+**Variante B – als ZIP:** Oben auf **Files** → orangen Upload-Knopf → `ResteRetter_MVP_Gruppe7.zip`
+hochladen, dann in der Bash-Konsole:
 
 ```bash
 unzip ResteRetter_MVP_Gruppe7.zip
@@ -73,17 +87,24 @@ Beim ersten Aufruf werden die Demo-Daten automatisch angelegt.
 **Bonus für M4:** Weil die Seite über HTTPS läuft, funktioniert hier auch der **Kamera-Scan** an der Kasse
 auf dem Handy. Lokal über `http://` erlauben die Browser keinen Kamerazugriff.
 
-## Aktualisieren (neue Version hochladen)
+## Aktualisieren (neue Version)
 
-1. Neue ZIP über **Files** hochladen (alte überschreiben).
-2. In der Bash-Konsole:
+**Mit GitHub (Variante A):** in der Bash-Konsole
+
+```bash
+cd ~/resteretter && git pull
+workon resteretter && pip install -r requirements.txt
+```
+
+**Mit ZIP (Variante B):** neue ZIP über **Files** hochladen (alte überschreiben), dann
 
 ```bash
 unzip -o ResteRetter_MVP_Gruppe7.zip
 workon resteretter && pip install -r resteretter/requirements.txt
 ```
 
-3. Auf **Web** → **Reload**. Die Daten bleiben erhalten, denn der Ordner `instance/` ist nicht in der ZIP.
+Danach auf **Web** → **Reload**. Die Daten bleiben erhalten, denn der Ordner `instance/` ist weder im
+Repository noch in der ZIP.
 
 ## Wenn etwas nicht geht
 

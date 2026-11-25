@@ -22,6 +22,7 @@ Küche erfasst Menüplan → Gast bestellt bis 10:00 vor → Küche sieht Mengen
 Voraussetzung: Python 3.11 oder neuer.
 
 ```powershell
+git clone https://github.com/simonlucafricker-ai/resteretter.git   # oder ZIP entpacken
 cd resteretter
 py -m venv .venv
 .venv\Scripts\activate
