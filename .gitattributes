@@ -1,0 +1,4 @@
+# Einheitliche Zeilenenden: im Repository LF (Linux-Server), auf Windows-Laptops automatisch CRLF
+* text=auto
+*.png binary
+*.pptx binary
