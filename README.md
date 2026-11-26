@@ -39,6 +39,14 @@ Danach <http://localhost:5000> öffnen. Beim ersten Start werden Demo-Daten ange
 > **Windows-Hinweis:** Liegt der Projektordner sehr tief (Pfad länger als ca. 150 Zeichen), kann
 > `pip install` am Windows-Pfadlimit scheitern. Dann den Ordner z.B. nach `C:\dev\resteretter` verschieben.
 
+### Ausprobieren ohne Installation (Offline-Demo)
+
+[`demo/ResteRetter_Demo.html`](demo/ResteRetter_Demo.html) ist eine einzelne Datei: herunterladen bzw. verschicken,
+doppelklicken, fertig. Sie verwendet die echte Oberfläche, ersetzt aber den Server durch
+[`demo/mock-api.js`](demo/mock-api.js), das dieselben Regeln im Browser nachbildet.
+Einschränkungen: Daten bleiben nur in diesem Browser (kein Austausch zwischen Geräten), kein Kamera-Scan.
+Nach Änderungen an der App neu bauen mit `.venv\Scripts\python.exe demo\build_demo.py`.
+
 ### Online stellen
 
 Die App läuft auch auf einem Webserver. Team und Dozentin öffnen dann nur einen Link.

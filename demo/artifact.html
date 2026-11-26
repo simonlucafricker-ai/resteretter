@@ -1,0 +1,1533 @@
+<title>ResteRetter Demo</title>
+<style>
+/* Farben aus dem ResteRetter-Logo: Dunkelgrün #1e2b24, Creme #faf6ee, Karotte #ee8540, Blatt #6fae55 */
+:root {
+  --brand: #2f6a45;
+  --brand-dark: #1e2b24;
+  --brand-soft: #e6f0e1;
+  --carrot: #ee8540;
+  --leaf: #6fae55;
+  --rescue: #c2601f;          /* dunklere Karotte: genug Kontrast für weisse Schrift */
+  --rescue-soft: #fdebdc;
+  --warn: #b7791f;
+  --warn-soft: #fdf3dc;
+  --danger: #c0392b;
+  --danger-soft: #fbe4e1;
+  --info-soft: #e6eef8;
+  --bg: #faf6ee;
+  --card: #ffffff;
+  --text: #1e2b24;
+  --muted: #69736c;
+  --line: #e7e1d5;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(20, 40, 30, .06), 0 4px 14px rgba(20, 40, 30, .05);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { font-size: 1.6rem; margin: 0 0 .2rem; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+p { margin: .3rem 0; }
+a { color: var(--brand); }
+small.block, .block { display: block; }
+.muted { color: var(--muted); }
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 64px; outline: none; }
+
+/* ---------- Kopfzeile & Navigation */
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.topbar-inner { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+.brand img { display: block; border-radius: 8px; }
+.brand span { color: var(--brand-dark); letter-spacing: -.01em; }
+#userbox { display: flex; align-items: center; gap: 10px; }
+.who { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+.who small { color: var(--muted); }
+#nav .nav-inner { max-width: 1040px; margin: 0 auto; padding: 0 12px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#nav a { padding: 10px 12px; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 500; }
+#nav a.active { color: var(--brand-dark); border-bottom-color: var(--brand); }
+#nav a:hover { color: var(--brand-dark); }
+
+#demo-bar { background: #2b2f36; color: #f3f3f3; font-size: .85rem; }
+.demo-inner { max-width: 1040px; margin: 0 auto; padding: 6px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- Bausteine */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+ul.plain li:last-child { border-bottom: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  padding: 9px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { border-color: #c4cdc5; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(46, 125, 79, .35); outline-offset: 1px; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: #25563a; }
+.btn.rescue { background: var(--rescue); border-color: var(--rescue); color: #fff; }
+.btn.rescue:hover { background: #a9521a; }
+.btn.danger { color: var(--danger); border-color: #efc4be; background: #fff; }
+.btn.danger:hover { background: var(--danger-soft); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 6px 11px; font-size: .9rem; }
+.btn.tiny { padding: 2px 8px; font-size: .8rem; border-radius: 6px; background: #3b414b; color: #fff; border-color: #4b525e; }
+.btn.tiny.warn { background: #6b3a1e; border-color: #8a4b27; }
+.btn.block { width: 100%; }
+.btn.big-btn { width: 100%; padding: 14px; font-size: 1.1rem; margin-top: 10px; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #eef1ec; color: var(--muted); white-space: nowrap; }
+.pill.ok { background: var(--brand-soft); color: var(--brand); }
+.pill.brand { background: var(--brand); color: #fff; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.rescue { background: var(--rescue-soft); color: var(--rescue); }
+.pill.muted { background: #eef1ec; color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.chip { font-size: .75rem; padding: 1px 8px; border-radius: 6px; background: var(--warn-soft); color: #7a5414; }
+.chip-none { background: #eef1ec; color: var(--muted); }
+
+.notice { padding: 12px 14px; border-radius: 10px; margin: 0 0 14px; background: var(--info-soft); }
+.notice.ok { background: var(--brand-soft); }
+.notice.error { background: var(--danger-soft); color: #7d241a; }
+.notice.warn { background: var(--warn-soft); color: #6d4b12; }
+.notice.info { background: var(--info-soft); }
+.notice .btn { margin-top: 8px; }
+
+.empty { text-align: center; padding: 48px 16px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+.empty p { color: var(--muted); max-width: 46ch; margin: .4rem auto 1rem; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: .92rem; }
+input, select, textarea {
+  font: inherit; font-weight: 400; padding: 9px 11px; border: 1px solid #cfd6ce; border-radius: 9px; background: #fff; color: var(--text); width: 100%;
+}
+input.narrow { width: 6.5rem; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; }
+legend { font-weight: 600; font-size: .92rem; padding: 0 4px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid h2 { margin: 0; }
+.span-2 { grid-column: 1 / -1; }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+label.check input { width: auto; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .big { font-size: 1.3rem; font-weight: 700; }
+.bar-col { width: 35%; }
+.bar { height: 10px; background: #edf0eb; border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+
+/* ---------- Menüplan */
+.week-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.week-nav > span { padding: 0 6px; }
+.days { display: grid; gap: 14px; }
+.day.today { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
+.day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.day-head h2 { margin: 0; display: flex; gap: 8px; align-items: center; }
+.menu-list { list-style: none; margin: 0; padding: 0; }
+.menu-item { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); align-items: center; }
+.menu-item:first-child { border-top: 0; }
+.menu-item.chosen { background: linear-gradient(90deg, var(--brand-soft), transparent 70%); margin: 0 -16px; padding: 12px 16px; }
+.menu-main { flex: 1; min-width: 0; }
+.menu-main p { color: var(--muted); }
+.menu-title { display: flex; justify-content: space-between; gap: 10px; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price.big { font-size: 1.4rem; color: var(--rescue); }
+
+/* ---------- Codes & Retten */
+.tickets, .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ticket { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ticket-head { display: flex; justify-content: space-between; width: 100%; }
+.ticket.used { opacity: .7; }
+.qr { width: 180px; height: 180px; image-rendering: pixelated; margin: 6px 0; }
+.qr.dim { opacity: .25; }
+.code { font: 700 1.5rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; color: var(--brand-dark); }
+.code.small { font-size: 1rem; }
+.offer { display: flex; flex-direction: column; gap: 8px; }
+.offer.soldout { opacity: .6; }
+.offer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.offer-price { display: flex; align-items: baseline; gap: 10px; }
+.offer-price s { color: var(--muted); }
+.offer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: .88rem; color: var(--muted); }
+.meter { height: 6px; background: #f1e3da; border-radius: 99px; overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--carrot); }
+.reserved-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; background: var(--rescue-soft); border-radius: 10px; text-align: center; }
+
+/* ---------- Küche */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.stat { display: flex; flex-direction: column; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+.day-picker { flex-direction: row; align-items: center; gap: 8px; }
+.day-picker input { width: auto; }
+
+/* ---------- Kasse */
+.scan-form .inline input { flex: 1; min-width: 180px; }
+.code-input { font: 700 1.4rem ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.result { border-width: 2px; }
+.result.good { border-color: var(--brand); background: #f6fbf8; }
+.result.warn { border-color: var(--warn); background: #fffaf0; }
+.result.bad { border-color: var(--danger); background: #fff7f6; }
+.result h2 { font-size: 1.4rem; margin: 6px 0; }
+.result-head { display: flex; justify-content: space-between; align-items: center; }
+.charge { font-size: 1.1rem; }
+.scanner { width: 100%; max-height: 360px; border-radius: 10px; background: #000; object-fit: cover; }
+.scan-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.log li { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+
+/* ---------- Login */
+.login { display: grid; gap: 16px; max-width: 460px; margin: 4vh auto 0; }
+.login-card h1 { font-size: 1.5rem; }
+.login-logo { display: block; margin: 0 0 12px; border-radius: 20px; box-shadow: 0 4px 16px rgba(30, 43, 36, .18); }
+.demo-accounts .btn { justify-content: flex-start; margin-top: 6px; font-weight: 500; }
+
+/* ---------- Toast */
+#toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+  background: var(--brand-dark); color: #fff; padding: 11px 18px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.2);
+  transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); z-index: 50;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.error { background: var(--danger); }
+#toast.info { background: #3b4a5c; }
+
+/* ---------- Bestätigungsdialog (ersetzt window.confirm) */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60; background: rgba(30, 43, 36, .45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: fade-in .12s ease-out;
+}
+.modal {
+  background: var(--card); border-radius: var(--radius); padding: 22px 20px 18px; width: 100%; max-width: 400px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+}
+.modal p { margin: 0 0 18px; font-size: 1.05rem; font-weight: 600; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger-solid:hover { background: #a33024; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.35rem; }
+  .who { display: none; }
+  .table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table td, .table th { white-space: nowrap; }
+  .demo-inner { font-size: .8rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .menu-item { flex-direction: column; align-items: stretch; }
+  .menu-item .actions { justify-content: flex-end; }
+  .bar-col { display: none; }
+  .table { font-size: .92rem; }
+  input.narrow { width: 4.8rem; }
+}
+
+</style>
+<div id="demo-bar" hidden></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="ResteRetter Startseite">
+        <img src="data:image/png;base64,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" width="34" height="34" alt="">
+        <span>ResteRetter</span>
+      </a>
+      <div id="userbox"></div>
+    </div>
+    <nav id="nav" aria-label="Hauptnavigation"></nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/*
+ * ResteRetter – Demo-Backend im Browser (für die Offline-Demo ohne Server).
+ *
+ * Bildet die Flask-API (app/*.py) mit denselben Regeln und Antworten nach, speichert aber im
+ * localStorage des Browsers. Das Frontend (app/static/app.js) bleibt unverändert: es ruft statt
+ * fetch() einfach window.RR_MOCK(path, {method, body}) auf.
+ *
+ * Grenzen der Demo: Jeder Browser hat seine eigenen Daten (kein Austausch zwischen Geräten),
+ * kein echtes Login. Massgeblich ist die Flask-App mit ihren automatisierten Tests.
+ */
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'resteretter-demo-v1';
+  const DOMAIN = 'muster-ag.ch';
+  const CUTOFF = '10:00';
+  const CANTEEN = { id: 1, name: 'Personalrestaurant Muster AG', order_cutoff: CUTOFF };
+  const ALLERGENS = {
+    gluten: 'Gluten', krebstiere: 'Krebstiere', eier: 'Eier', fisch: 'Fisch', erdnuesse: 'Erdnüsse',
+    soja: 'Soja', milch: 'Milch/Laktose', schalenfruechte: 'Schalenfrüchte', sellerie: 'Sellerie',
+    senf: 'Senf', sesam: 'Sesam', sulfite: 'Sulfite', lupinen: 'Lupinen', weichtiere: 'Weichtiere',
+  };
+  const STAFF = [
+    ['kueche@muster-ag.ch', 'Marco Bianchi (Küchenchef)', 'kitchen'],
+    ['kasse@muster-ag.ch', 'Sandra Frei (Kasse)', 'cashier'],
+  ];
+  const GUESTS = ['anna.muster', 'ben.keller', 'chiara.rossi', 'david.meier', 'elena.huber', 'fabio.steiner',
+    'gina.weber', 'hans.schmid', 'ines.baumann', 'jonas.brunner', 'lea.fischer', 'nico.graf'];
+  const WEEK_MENUS = [
+    [['Menü Fleisch', 'Pouletbrust an Zitronen-Rahmsauce, Basmatireis, Marktgemüse', 1390, 'milch,sellerie'],
+      ['Menü Vegi', 'Gemüse-Curry mit Kichererbsen und Kokosmilch, Jasminreis', 1190, 'soja'],
+      ['Tagessuppe & Salat', 'Kürbissuppe mit Kernen, grüner Salat mit Hausdressing', 890, 'senf,sellerie']],
+    [['Menü Fleisch', 'Zürcher Geschnetzeltes, Butterrösti, Rüebli', 1590, 'milch,sellerie'],
+      ['Menü Vegi', 'Spinat-Ricotta-Cannelloni, Tomatensauce, Parmesan', 1250, 'gluten,milch,eier'],
+      ['Tagessuppe & Salat', 'Minestrone, Randensalat mit Baumnüssen', 890, 'sellerie,schalenfruechte']],
+    [['Menü Fleisch', 'Rindsragout an Rotweinsauce, Kartoffelstock, Bohnen', 1490, 'milch,sulfite,sellerie'],
+      ['Menü Vegi', 'Älplermagronen mit Apfelmus und Röstzwiebeln', 1190, 'gluten,milch,eier'],
+      ['Tagessuppe & Salat', 'Linsensuppe, Gurkensalat mit Dill', 890, 'sellerie,senf']],
+    [['Menü Fisch', 'Egli-Knusperfilets, Petersilienkartoffeln, Sauce Tartare', 1590, 'fisch,gluten,eier,senf'],
+      ['Menü Vegi', 'Falafel-Bowl mit Hummus, Bulgur und Tahini', 1250, 'gluten,sesam'],
+      ['Tagessuppe & Salat', 'Tomatensuppe, Blattsalat mit Kernen', 890, 'sellerie']],
+    [['Menü Fleisch', 'Schweinsschnitzel paniert, Pommes frites, Salatgarnitur', 1490, 'gluten,eier'],
+      ['Menü Vegi', 'Pilzrisotto mit Bergkäse und Rucola', 1250, 'milch,sulfite'],
+      ['Tagessuppe & Salat', 'Gerstensuppe, Karotten-Apfel-Salat', 890, 'gluten,sellerie']],
+  ];
+
+  // ------------------------------------------------------------------ Zeit (wie app/clock.py)
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const isoDT = (d) => `${isoDate(d)}T${hhmm(d)}:${pad(d.getSeconds())}`;
+  const parseDay = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const weekStart = (d) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
+  const isoWeek = (date) => {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    return Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+  };
+  const now = () => new Date(Date.now() + (db.clockOffsetS || 0) * 1000);
+  const today = () => isoDate(now());
+  const cutoffDate = (day) => { const d = parseDay(day); const [h, m] = CUTOFF.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+  const orderingOpen = (day) => now() < cutoffDate(day);
+  const rescuePrice = (cents, pct) => Math.floor((cents * (100 - pct) + 500) / 1000) * 10;   // wie rules.py
+  const validDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !isNaN(parseDay(s));
+  const validTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s));
+
+  // ------------------------------------------------------------------ Hilfen
+  function err(message, status = 400) { const e = new Error(message); e.status = status; return e; }
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  function newCode(d, prefix) {
+    let code;
+    do {
+      code = `${prefix}-${Array.from({ length: 6 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')}`;
+    } while (d.preorders.some((p) => p.pickup_code === code) || d.reservations.some((r) => r.pickup_code === code));
+    return code;
+  }
+  function normalizeCode(raw) {
+    let c = String(raw || '').trim().toUpperCase().replace(/\s/g, '');
+    if (c.length === 7 && 'VR'.includes(c[0])) c = `${c[0]}-${c.slice(1)}`;
+    return c;
+  }
+  const displayName = (email) => email.split('@')[0].replace(/[_-]/g, '.').split('.').filter(Boolean)
+    .map((p) => p[0].toUpperCase() + p.slice(1)).join(' ') || email;
+  function mulberry32(a) {   // reproduzierbarer Zufall für die Demo-Daten
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function intIn(value, field, lo, hi) {
+    const n = Number(value);
+    if (String(value ?? '').trim() === '' || !Number.isInteger(n)) throw err(`${field} muss eine ganze Zahl sein.`);
+    if (n < lo || n > hi) throw err(`${field} muss zwischen ${lo} und ${hi} liegen.`);
+    return n;
+  }
+
+  // ------------------------------------------------------------------ Speicher
+  function seed() {
+    const real = new Date();
+    const rnd = mulberry32(42);
+    const d = { seq: 1, clockOffsetS: 0, session: null, tokens: {}, users: [], menus: [], preorders: [],
+      offers: [], reservations: [], tallies: {} };
+    const id = () => d.seq++;
+    STAFF.forEach(([email, name, role]) => d.users.push({ id: id(), email, name, role }));
+    const guestIds = GUESTS.map((g) => {
+      const u = { id: id(), email: `${g}@${DOMAIN}`, name: displayName(`${g}@${DOMAIN}`), role: 'guest' };
+      d.users.push(u);
+      return u.id;
+    });
+    const todayD = startOfDay(real);
+    const thisMonday = weekStart(todayD);
+    for (const monday of [addDays(thisMonday, -7), thisMonday]) {
+      WEEK_MENUS.forEach((menus, i) => {
+        const dayD = addDays(monday, i);
+        const day = isoDate(dayD);
+        menus.forEach(([name, description, price, allergens]) => {
+          const m = { id: id(), day, name, description, price_cents: price, allergens: allergens.split(',').filter(Boolean) };
+          d.menus.push(m);
+          if (dayD > addDays(todayD, 2)) return;
+          // Vorbestellungen anderer Gäste (Anna = guestIds[0] bleibt frei für die Demo)
+          const used = new Set(d.preorders.filter((p) => p.day === day).map((p) => p.user_id));
+          const candidates = guestIds.slice(1).filter((g) => !used.has(g));
+          for (let k = candidates.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [candidates[k], candidates[j]] = [candidates[j], candidates[k]]; }
+          const count = Math.min(candidates.length, 2 + Math.floor(rnd() * 3));
+          const status = dayD < todayD ? 'picked_up' : 'active';
+          candidates.slice(0, count).forEach((uid) => d.preorders.push({
+            id: id(), user_id: uid, menu_id: m.id, day, status, pickup_code: newCode(d, 'V'),
+            created_at: `${day}T08:00:00`, picked_up_at: status === 'picked_up' ? `${day}T12:00:00` : null,
+          }));
+          if (dayD < todayD) {
+            const produced = 35 + Math.floor(rnd() * 26);
+            const wasted = 2 + Math.floor(rnd() * 8);
+            d.tallies[m.id] = { produced, issued: produced - wasted, wasted };
+          }
+        });
+      });
+    }
+    return d;
+  }
+
+  function load() {
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) { /* privater Modus o.ä. */ }
+    return null;
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* nur im Speicher */ } }
+
+  let db = load();
+  if (!db || !Array.isArray(db.menus)) { db = seed(); save(); }
+
+  // ------------------------------------------------------------------ Lesen & Formatieren
+  const userById = (id) => db.users.find((u) => u.id === id);
+  const menuById = (id) => db.menus.find((m) => m.id === Number(id));
+  const currentUser = () => (db.session ? userById(db.session) : null);
+  function need(...roles) {
+    const u = currentUser();
+    if (!u) throw err('Bitte zuerst anmelden.', 401);
+    if (roles.length && !roles.includes(u.role)) throw err('Keine Berechtigung für diese Funktion.', 403);
+    return u;
+  }
+  const menuDict = (m) => ({ id: m.id, day: m.day, name: m.name, description: m.description, price_cents: m.price_cents, allergens: [...m.allergens] });
+  const loadMenu = (id) => { const m = menuById(id); if (!m) throw err('Menü nicht gefunden.', 404); return m; };
+  const preorderDict = (p) => ({ id: p.id, day: p.day, status: p.status, pickup_code: p.pickup_code, picked_up_at: p.picked_up_at, menu: menuDict(menuById(p.menu_id)) });
+  const reservedCount = (offerId) => db.reservations.filter((r) => r.offer_id === offerId && r.status !== 'cancelled').length;
+  const offerOpen = (o) => o.day === today() && hhmm(now()) < o.pickup_until;
+  function offerDict(o) {
+    const m = menuById(o.menu_id);
+    const u = currentUser();
+    const reserved = reservedCount(o.id);
+    const mine = u && db.reservations.find((r) => r.offer_id === o.id && r.user_id === u.id && r.status !== 'cancelled');
+    return {
+      id: o.id, day: o.day, menu: { id: m.id, name: m.name, description: m.description, price_cents: m.price_cents },
+      portions: o.portions, reserved, available: Math.max(o.portions - reserved, 0), discount_pct: o.discount_pct,
+      price_cents: o.price_cents, pickup_from: o.pickup_from, pickup_until: o.pickup_until, open: offerOpen(o),
+      my_reservation: mine ? { id: mine.id, pickup_code: mine.pickup_code, status: mine.status } : null,
+    };
+  }
+  const hasBookings = (menuId) => db.preorders.some((p) => p.menu_id === menuId && p.status !== 'cancelled')
+    || db.offers.some((o) => o.menu_id === menuId);
+  const issuedCounts = (menuId) => ({
+    preorders_picked_up: db.preorders.filter((p) => p.menu_id === menuId && p.status === 'picked_up').length,
+    rescued_picked_up: db.reservations.filter((r) => r.status === 'picked_up' && db.offers.find((o) => o.id === r.offer_id)?.menu_id === menuId).length,
+  });
+
+  function parseMenu(data) {
+    const name = String(data.name ?? '').trim();
+    if (!name) throw err('Bitte einen Menünamen angeben.');
+    if (name.length > 80) throw err('Der Menüname darf höchstens 80 Zeichen lang sein.');
+    const price = Math.round(parseFloat(data.price_chf) * 100);
+    if (Number.isNaN(price)) throw err('Bitte einen gültigen Preis in CHF angeben.');
+    if (price < 0 || price > 10000) throw err('Der Preis muss zwischen CHF 0 und CHF 100 liegen.');
+    const allergens = data.allergens || [];
+    const unknown = allergens.filter((a) => !(a in ALLERGENS));
+    if (unknown.length) throw err(`Unbekannte Allergene: ${unknown.join(', ')}`);
+    if (!validDay(data.day)) throw err('Tag ist ungültig (erwartet JJJJ-MM-TT).');
+    if (data.day < today()) throw err('Menüs können nicht für vergangene Tage erfasst werden.');
+    const wd = parseDay(data.day).getDay();
+    if (wd === 0 || wd === 6) throw err('Menüs können nur für Montag bis Freitag erfasst werden.');
+    return { day: data.day, name, description: String(data.description ?? '').trim().slice(0, 300), price_cents: price, allergens: [...new Set(allergens)].sort() };
+  }
+
+  function findCode(raw) {
+    const code = normalizeCode(raw);
+    const p = code.startsWith('V-') && db.preorders.find((x) => x.pickup_code === code);
+    if (p) { const m = menuById(p.menu_id); return { kind: 'preorder', row: p, menu: m, day: p.day, price: m.price_cents, from: null, until: null }; }
+    const r = code.startsWith('R-') && db.reservations.find((x) => x.pickup_code === code);
+    if (r) { const o = db.offers.find((x) => x.id === r.offer_id); return { kind: 'rescue', row: r, menu: menuById(o.menu_id), day: o.day, price: o.price_cents, from: o.pickup_from, until: o.pickup_until }; }
+    throw err(`Code «${code}» ist unbekannt.`, 404);
+  }
+  function evaluate(f) {
+    const n = now();
+    const problems = []; const warnings = [];
+    if (f.row.status === 'cancelled') problems.push('Diese Bestellung wurde storniert.');
+    else if (f.row.status === 'picked_up') problems.push(`Bereits abgeholt um ${f.row.picked_up_at.slice(11, 16)} Uhr.`);
+    if (f.day !== isoDate(n)) problems.push(`Dieser Code gilt für den ${parseDay(f.day).toLocaleDateString('de-CH')}, nicht für heute.`);
+    if (f.kind === 'rescue' && !problems.length && !(f.from <= hhmm(n) && hhmm(n) <= f.until)) {
+      warnings.push(`Ausserhalb der Abholzeit (${f.from}–${f.until} Uhr).`);
+    }
+    const guest = userById(f.row.user_id);
+    return {
+      code: f.row.pickup_code, type: f.kind, type_label: f.kind === 'preorder' ? 'Vorbestellung' : 'Gerettete Portion',
+      menu_name: f.menu.name, guest_name: guest.name, guest_email: guest.email, day: f.day, price_cents: f.price,
+      status: f.row.status, valid: !problems.length, problems, warnings,
+    };
+  }
+
+  // ------------------------------------------------------------------ Endpunkte (wie die Flask-Blueprints)
+  const routes = [];
+  const on = (method, pattern, handler) => routes.push({ method, re: new RegExp(`^${pattern}$`), handler });
+
+  on('GET', '/api/config', () => ({ demo_mode: true, static_demo: true }));
+  on('GET', '/api/meta', () => ({ allergens: ALLERGENS }));
+
+  // US-05 Login
+  on('GET', '/api/auth/me', () => {
+    const u = currentUser();
+    return { user: u ? { id: u.id, email: u.email, name: u.name, role: u.role, canteen: CANTEEN } : null };
+  });
+  on('POST', '/api/auth/request-link', ({ body }) => {
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const m = /^[^@\s]+@([^@\s]+\.[^@\s]+)$/.exec(email);
+    if (!m) throw err('Bitte eine gültige E-Mail-Adresse eingeben.');
+    if (!db.users.some((u) => u.email === email) && m[1] !== DOMAIN) {
+      throw err('Diese E-Mail-Adresse gehört zu keinem angeschlossenen Betrieb. Bitte melde dich mit deiner Firmen-E-Mail an.', 403);
+    }
+    const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    db.tokens[token] = { email, expires: now().getTime() + 15 * 60000, used: false };
+    return { message: `Wir haben dir einen Anmelde-Link an ${email} geschickt. Er ist 15 Minuten gültig.`, demo_token: token };
+  });
+  on('POST', '/api/auth/verify', ({ body }) => {
+    const t = db.tokens[body.token];
+    if (!t || t.used || t.expires < now().getTime()) throw err('Der Anmelde-Link ist ungültig, abgelaufen oder wurde schon verwendet.');
+    t.used = true;
+    let u = db.users.find((x) => x.email === t.email);
+    if (!u) { u = { id: db.seq++, email: t.email, name: displayName(t.email), role: 'guest' }; db.users.push(u); }
+    db.session = u.id;
+    return { ok: true };
+  });
+  on('POST', '/api/auth/logout', () => { db.session = null; return { ok: true }; });
+
+  // Demo-Uhr & Reset
+  on('GET', '/api/demo/clock', () => ({ now: isoDT(now()), offset_s: db.clockOffsetS || 0 }));
+  on('POST', '/api/demo/clock', ({ body }) => {
+    if (body.reset) db.clockOffsetS = 0;
+    else {
+      if (!validTime(body.time)) throw err('Uhrzeit ist ungültig (erwartet HH:MM).');
+      const real = new Date();
+      const [h, m] = body.time.split(':').map(Number);
+      const target = new Date(real.getFullYear(), real.getMonth(), real.getDate(), h, m, 0);
+      db.clockOffsetS = Math.round((target - real) / 1000);
+    }
+    return { now: isoDT(now()), offset_s: db.clockOffsetS };
+  });
+  on('POST', '/api/demo/reset', () => { db = seed(); return { ok: true }; });
+
+  // US-01 / US-10 Menüplan
+  on('GET', '/api/menus', ({ query }) => {
+    need();
+    const ref = query.get('week') && validDay(query.get('week')) ? parseDay(query.get('week')) : parseDay(today());
+    const start = weekStart(ref);
+    const days = [0, 1, 2, 3, 4].map((i) => {
+      const day = isoDate(addDays(start, i));
+      return { date: day, cutoff: isoDT(cutoffDate(day)), ordering_open: orderingOpen(day),
+        menus: db.menus.filter((m) => m.day === day).map(menuDict) };
+    });
+    return { week_start: isoDate(start), iso_week: isoWeek(start), prev_week: isoDate(addDays(start, -7)),
+      next_week: isoDate(addDays(start, 7)), today: today(), days };
+  });
+  on('POST', '/api/menus', ({ body }) => {
+    need('kitchen');
+    const m = { id: db.seq++, ...parseMenu(body) };
+    db.menus.push(m);
+    return menuDict(m);
+  });
+  on('PUT', '/api/menus/(\\d+)', ({ params, body }) => {
+    need('kitchen');
+    const existing = loadMenu(params[0]);
+    const m = parseMenu(body);
+    if (m.day !== existing.day && hasBookings(existing.id)) throw err('Für dieses Menü gibt es bereits Bestellungen – der Tag kann nicht mehr geändert werden.', 409);
+    Object.assign(existing, m);
+    return menuDict(existing);
+  });
+  on('DELETE', '/api/menus/(\\d+)', ({ params }) => {
+    need('kitchen');
+    const m = loadMenu(params[0]);
+    if (hasBookings(m.id)) throw err('Für dieses Menü gibt es bereits Bestellungen – es kann nicht gelöscht werden.', 409);
+    db.menus = db.menus.filter((x) => x.id !== m.id);
+    delete db.tallies[m.id];
+    return { ok: true };
+  });
+  on('POST', '/api/menus/copy-week', ({ body }) => {
+    need('kitchen');
+    if (!validDay(body.source_week) || !validDay(body.target_week)) throw err('Woche ist ungültig.');
+    const src = weekStart(parseDay(body.source_week));
+    const dst = weekStart(parseDay(body.target_week));
+    if (+src === +dst) throw err('Quell- und Zielwoche müssen verschieden sein.');
+    const delta = Math.round((dst - src) / 86400000);
+    const srcEnd = isoDate(addDays(src, 4));
+    let copied = 0; let skipped = 0;
+    db.menus.filter((m) => m.day >= isoDate(src) && m.day <= srcEnd).forEach((m) => {
+      const day = isoDate(addDays(parseDay(m.day), delta));
+      if (day < today() || db.menus.some((x) => x.day === day && x.name === m.name)) { skipped++; return; }
+      db.menus.push({ ...clone(m), id: db.seq++, day });
+      copied++;
+    });
+    return { copied, skipped };
+  });
+
+  // US-02 / US-03 / US-04 Vorbestellungen
+  const ownPreorder = (u, id) => {
+    const p = db.preorders.find((x) => x.id === Number(id) && x.user_id === u.id);
+    if (!p) throw err('Vorbestellung nicht gefunden.', 404);
+    return p;
+  };
+  const ensureOpen = (day, action) => {
+    if (!orderingOpen(day)) throw err(`Bestellschluss (${CUTOFF} Uhr) ist vorbei – ${action} ist für diesen Tag nicht mehr möglich.`, 409);
+  };
+  on('GET', '/api/preorders/mine', ({ query }) => {
+    const u = need('guest');
+    const from = query.get('from') && validDay(query.get('from')) ? query.get('from') : today();
+    return { preorders: db.preorders.filter((p) => p.user_id === u.id && p.day >= from && p.status !== 'cancelled')
+      .sort((a, b) => a.day.localeCompare(b.day)).map(preorderDict) };
+  });
+  on('POST', '/api/preorders', ({ body }) => {
+    const u = need('guest');
+    const m = loadMenu(body.menu_id);
+    ensureOpen(m.day, 'Vorbestellen');
+    if (db.preorders.some((p) => p.user_id === u.id && p.day === m.day && p.status !== 'cancelled')) {
+      throw err('Du hast für diesen Tag bereits ein Menü vorbestellt. Du kannst die bestehende Bestellung ändern.', 409);
+    }
+    const ts = isoDT(now());
+    const p = { id: db.seq++, user_id: u.id, menu_id: m.id, day: m.day, status: 'active', pickup_code: newCode(db, 'V'), created_at: ts, picked_up_at: null };
+    db.preorders.push(p);
+    return preorderDict(p);
+  });
+  on('PATCH', '/api/preorders/(\\d+)', ({ params, body }) => {
+    const u = need('guest');
+    const p = ownPreorder(u, params[0]);
+    if (p.status !== 'active') throw err('Diese Vorbestellung kann nicht mehr geändert werden.', 409);
+    ensureOpen(p.day, 'Ändern');
+    const m = loadMenu(body.menu_id);
+    if (m.day !== p.day) throw err('Du kannst nur zu einem Menü am selben Tag wechseln.');
+    p.menu_id = m.id;
+    return preorderDict(p);
+  });
+  on('DELETE', '/api/preorders/(\\d+)', ({ params }) => {
+    const u = need('guest');
+    const p = ownPreorder(u, params[0]);
+    if (p.status !== 'active') throw err('Diese Vorbestellung kann nicht mehr storniert werden.', 409);
+    ensureOpen(p.day, 'Stornieren');
+    p.status = 'cancelled';
+    return { ok: true };
+  });
+
+  // US-12 / US-06 Reste retten
+  const loadOffer = (id) => { const o = db.offers.find((x) => x.id === Number(id)); if (!o) throw err('Angebot nicht gefunden.', 404); return o; };
+  on('GET', '/api/rescue-offers', ({ query }) => {
+    need();
+    const day = query.get('day') && validDay(query.get('day')) ? query.get('day') : today();
+    return { day, offers: db.offers.filter((o) => o.day === day).map(offerDict) };
+  });
+  on('POST', '/api/rescue-offers', ({ body }) => {
+    const u = need('kitchen');
+    const m = loadMenu(body.menu_id);
+    if (m.day !== today()) throw err('Restportionen können nur für Menüs von heute freigegeben werden.');
+    const portions = intIn(body.portions, 'Anzahl Portionen', 1, 500);
+    const discount = intIn(body.discount_pct, 'Rabatt (%)', 1, 90);
+    if (!validTime(body.pickup_from)) throw err('Abholzeit von ist ungültig (erwartet HH:MM).');
+    if (!validTime(body.pickup_until)) throw err('Abholzeit bis ist ungültig (erwartet HH:MM).');
+    if (body.pickup_until <= body.pickup_from) throw err('Das Ende der Abholzeit muss nach dem Beginn liegen.');
+    if (body.pickup_until <= hhmm(now())) throw err('Das Ende der Abholzeit liegt bereits in der Vergangenheit.');
+    if (db.offers.some((o) => o.menu_id === m.id)) throw err('Für dieses Menü wurden bereits Restportionen freigegeben – passe dort die Anzahl an.', 409);
+    const o = { id: db.seq++, menu_id: m.id, day: m.day, portions, discount_pct: discount, price_cents: rescuePrice(m.price_cents, discount),
+      pickup_from: body.pickup_from, pickup_until: body.pickup_until, created_by: u.id };
+    db.offers.push(o);
+    return offerDict(o);
+  });
+  on('PATCH', '/api/rescue-offers/(\\d+)', ({ params, body }) => {
+    need('kitchen');
+    const o = loadOffer(params[0]);
+    const portions = intIn(body.portions, 'Anzahl Portionen', 0, 500);
+    const reserved = reservedCount(o.id);
+    if (portions < reserved) throw err(`Es sind bereits ${reserved} Portionen reserviert – weniger geht nicht.`, 409);
+    o.portions = portions;
+    return offerDict(o);
+  });
+  on('POST', '/api/rescue-offers/(\\d+)/reserve', ({ params }) => {
+    const u = need('guest');
+    const o = loadOffer(params[0]);
+    if (!offerOpen(o)) throw err('Die Abholzeit für dieses Angebot ist vorbei.', 409);
+    if (reservedCount(o.id) >= o.portions) throw err('Leider schon vergriffen – alle Portionen sind reserviert.', 409);
+    if (db.reservations.some((r) => r.offer_id === o.id && r.user_id === u.id && r.status !== 'cancelled')) {
+      throw err('Du hast für dieses Angebot bereits eine Portion reserviert.', 409);
+    }
+    const r = { id: db.seq++, offer_id: o.id, user_id: u.id, status: 'active', pickup_code: newCode(db, 'R'), created_at: isoDT(now()), picked_up_at: null };
+    db.reservations.push(r);
+    return { id: r.id, pickup_code: r.pickup_code, status: r.status, offer: offerDict(o) };
+  });
+  on('GET', '/api/rescue-reservations/mine', () => {
+    const u = need('guest');
+    return { reservations: db.reservations.filter((r) => r.user_id === u.id && r.status !== 'cancelled')
+      .map((r) => ({ r, o: db.offers.find((x) => x.id === r.offer_id) })).filter(({ o }) => o.day >= today())
+      .map(({ r, o }) => ({ id: r.id, pickup_code: r.pickup_code, status: r.status, picked_up_at: r.picked_up_at, offer: offerDict(o) })) };
+  });
+  on('DELETE', '/api/rescue-reservations/(\\d+)', ({ params }) => {
+    const u = need('guest');
+    const r = db.reservations.find((x) => x.id === Number(params[0]) && x.user_id === u.id);
+    if (!r) throw err('Reservation nicht gefunden.', 404);
+    if (r.status !== 'active') throw err('Diese Reservation kann nicht mehr storniert werden.', 409);
+    r.status = 'cancelled';
+    return { ok: true };
+  });
+
+  // US-11 / US-14 Küche
+  on('GET', '/api/kitchen/summary', ({ query }) => {
+    need('kitchen');
+    const day = query.get('day') && validDay(query.get('day')) ? query.get('day') : today();
+    const menus = db.menus.filter((m) => m.day === day).map((m) => ({
+      id: m.id, name: m.name,
+      preorders: db.preorders.filter((p) => p.menu_id === m.id && p.status !== 'cancelled').length,
+      ...issuedCounts(m.id),
+    }));
+    return { day, cutoff: CUTOFF, final: !orderingOpen(day), as_of: hhmm(now()), menus,
+      total_preorders: menus.reduce((a, m) => a + m.preorders, 0) };
+  });
+  on('GET', '/api/kitchen/tally', ({ query }) => {
+    need('kitchen');
+    const day = query.get('day') && validDay(query.get('day')) ? query.get('day') : today();
+    return { day, entries: db.menus.filter((m) => m.day === day).map((m) => {
+      const t = db.tallies[m.id];
+      const c = issuedCounts(m.id);
+      return { menu_id: m.id, menu_name: m.name, produced: t ? t.produced : null, issued: t ? t.issued : null,
+        wasted: t ? t.wasted : null, saved: !!t, app_issued: c.preorders_picked_up + c.rescued_picked_up };
+    }) };
+  });
+  on('PUT', '/api/kitchen/tally', ({ body }) => {
+    need('kitchen');
+    if (!validDay(body.day)) throw err('Tag ist ungültig (erwartet JJJJ-MM-TT).');
+    if (body.day > today()) throw err('Die Tageserfassung ist erst am betreffenden Tag möglich.');
+    const entries = body.entries || [];
+    if (!entries.length) throw err('Keine Werte übermittelt.');
+    const rows = entries.map((e) => {
+      const m = menuById(e.menu_id);
+      if (!m || m.day !== body.day) throw err('Unbekanntes Menü in der Erfassung.');
+      const num = (v, f) => {
+        const n = Number(v);
+        if (String(v ?? '').trim() === '' || !Number.isInteger(n)) throw err(`${m.name}: «${f}» muss eine ganze Zahl sein.`);
+        if (n < 0) throw err(`${m.name}: «${f}» darf nicht negativ sein.`);
+        return n;
+      };
+      const produced = num(e.produced, 'Produziert'); const issued = num(e.issued, 'Ausgegeben'); const wasted = num(e.wasted, 'Entsorgt');
+      if (issued + wasted > produced) throw err(`${m.name}: Ausgegeben + Entsorgt (${issued + wasted}) ist grösser als Produziert (${produced}).`);
+      return [m.id, { produced, issued, wasted }];
+    });
+    rows.forEach(([id, t]) => { db.tallies[id] = t; });
+    return { ok: true, saved: rows.length };
+  });
+
+  // US-13 Kasse
+  on('GET', '/api/pickup/([^/]+)', ({ params }) => { need('cashier', 'kitchen'); return evaluate(findCode(decodeURIComponent(params[0]))); });
+  on('POST', '/api/pickup/([^/]+)/confirm', ({ params }) => {
+    need('cashier', 'kitchen');
+    const f = findCode(decodeURIComponent(params[0]));
+    const result = evaluate(f);
+    if (!result.valid) throw err(result.problems[0], 409);
+    f.row.status = 'picked_up';
+    f.row.picked_up_at = isoDT(now());
+    result.status = 'picked_up';
+    return result;
+  });
+
+  // ------------------------------------------------------------------ Schnittstelle für app.js
+  window.RR_MOCK = async function (path, { method = 'GET', body } = {}) {
+    const url = new URL(path, 'http://demo.local');
+    const route = routes.find((r) => r.method === method && r.re.test(url.pathname));
+    if (!route) throw err('Diese Funktion gibt es in der Demo nicht.', 404);
+    const snapshot = JSON.stringify(db);
+    try {
+      const result = route.handler({ params: url.pathname.match(route.re).slice(1), query: url.searchParams, body: body || {} });
+      if (method !== 'GET') save();
+      return clone(result);
+    } catch (e) {
+      db = JSON.parse(snapshot);   // bei Fehler nichts halb speichern (wie eine DB-Transaktion)
+      throw e;
+    }
+  };
+
+  /** QR-Code als Bild (Bibliothek qrcode-generator), sonst Ersatzgrafik mit dem Code als Text. */
+  window.RR_QR = function (code) {
+    if (window.qrcode) {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(code);
+      qr.make();
+      return qr.createDataURL(8, 2);
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" fill="#fff" stroke="#ccc"/><text x="90" y="96" font-family="monospace" font-size="20" text-anchor="middle" fill="#1e2b24">${code}</text></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  };
+}());
+
+</script>
+<script type="module">
+// ResteRetter – Frontend (Single-Page-App ohne Build-Schritt).
+// Jede View ist eine Funktion view…(main, query); die zugehörige User Story steht im Kommentar.
+
+const main = document.getElementById('main');
+const state = { user: null, allergens: {}, demo: false, clockOffsetMs: 0, cleanup: [] };
+
+// ------------------------------------------------------------------ Hilfsfunktionen
+
+/** Kleiner DOM-Builder: h('button', {class: 'btn', onClick}, 'Text'). Kein innerHTML -> kein XSS. */
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value == null || value === false) continue;
+    if (key === 'class') el.className = value;
+    else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
+    else el.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children.flat(Infinity)) {
+    if (child == null || child === false) continue;
+    el.append(child instanceof Node ? child : String(child));
+  }
+  return el;
+}
+
+/** Ersetzt den Inhalt eines Elements; null/false (optionale Abschnitte) werden ignoriert. */
+function setView(el, ...children) {
+  el.replaceChildren(...children.flat(Infinity).filter((c) => c != null && c !== false));
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  if (window.RR_MOCK) {   // Offline-Demo (demo/): dieselbe API, aber im Browser statt auf dem Server
+    try { return await window.RR_MOCK(path, { method, body }); } catch (err) {
+      if (err.status === 401 && state.user) { state.user = null; go('/login'); }
+      throw err;
+    }
+  }
+  const res = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && state.user) { state.user = null; go('/login'); }
+    throw new Error(data.error || `Unerwarteter Fehler (${res.status})`);
+  }
+  return data;
+}
+
+const chf = (cents) => `CHF ${(cents / 100).toFixed(2)}`;
+const parseDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDay = (iso) => parseDay(iso).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtShort = (iso) => parseDay(iso).toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const fmtTime = (isoDateTime) => isoDateTime.slice(11, 16);
+const rescuePrice = (cents, pct) => Math.round(cents * (100 - pct) / 100 / 10) * 10; // wie app/rules.py
+
+let toastTimer;
+function toast(message, kind = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.className = `show ${kind}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, kind === 'error' ? 6000 : 3500);
+}
+
+/**
+ * Eigene Sicherheitsabfrage statt window.confirm().
+ * Grund (Bug B-05): Manche Browser – z.B. eingebettete Browser oder mit «Dialoge blockieren» – unterdrücken
+ * confirm() still und liefern immer «Nein». Dann passierte beim Stornieren einfach nichts.
+ * Liefert ein Promise<boolean>: true = bestätigt.
+ */
+function confirmDialog(message, { confirmLabel = 'Ja', cancelLabel = 'Abbrechen', danger = true } = {}) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
+    const close = (result) => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+      previousFocus?.focus?.();
+      resolve(result);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(false); };
+    const yes = h('button', { class: `btn ${danger ? 'danger-solid' : 'primary'}`, onClick: () => close(true) }, confirmLabel);
+    const no = h('button', { class: 'btn ghost', onClick: () => close(false) }, cancelLabel);
+    const overlay = h('div', { class: 'modal-overlay', onClick: (e) => { if (e.target === overlay) close(false); } },
+      h('div', { class: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'modal-msg' },
+        h('p', { id: 'modal-msg' }, message),
+        h('div', { class: 'modal-actions' }, no, yes)));
+    document.addEventListener('keydown', onKey);
+    document.body.append(overlay);
+    no.focus();   // sichere Wahl vorausgewählt: Enter bricht ab
+  });
+}
+
+/** Führt eine Aktion aus, sperrt den Button währenddessen und zeigt Fehler als Toast. */
+async function act(button, fn) {
+  if (button) button.disabled = true;
+  try { return await fn(); } catch (err) { toast(err.message, 'error'); } finally { if (button) button.disabled = false; }
+}
+
+function every(ms, fn) {
+  const id = setInterval(fn, ms);
+  state.cleanup.push(() => clearInterval(id));
+}
+
+const pill = (text, kind = '') => h('span', { class: `pill ${kind}` }, text);
+const allergenChips = (codes) => codes.length
+  ? h('div', { class: 'chips', 'aria-label': 'Allergene' }, codes.map((c) => h('span', { class: 'chip' }, state.allergens[c] || c)))
+  : h('div', { class: 'chips' }, h('span', { class: 'chip chip-none' }, 'ohne deklarationspflichtige Allergene'));
+const empty = (title, text, ...actions) => h('div', { class: 'empty' }, h('h2', {}, title), h('p', {}, text), actions);
+const qrImage = (code, dim = false) => h('img', { class: `qr${dim ? ' dim' : ''}`, src: window.RR_QR ? window.RR_QR(code) : `/api/codes/${encodeURIComponent(code)}.svg`, alt: `QR-Code ${code}`, width: 180, height: 180 });
+
+// ------------------------------------------------------------------ Routing
+
+const ROUTES = {
+  '/login': { view: viewLogin, roles: null },
+  '/': { view: viewMenuplan, roles: ['guest'] },
+  '/retten': { view: viewRescue, roles: ['guest'] },
+  '/codes': { view: viewCodes, roles: ['guest'] },
+  '/kueche': { view: viewKitchenDashboard, roles: ['kitchen'] },
+  '/kueche/menues': { view: viewKitchenMenus, roles: ['kitchen'] },
+  '/kueche/reste': { view: viewKitchenRescue, roles: ['kitchen'] },
+  '/kueche/erfassung': { view: viewKitchenTally, roles: ['kitchen'] },
+  '/kasse': { view: viewCashier, roles: ['cashier', 'kitchen'] },
+};
+const NAV = {
+  guest: [['/', 'Menüplan'], ['/retten', 'Essen retten'], ['/codes', 'Meine Codes']],
+  kitchen: [['/kueche', 'Übersicht'], ['/kueche/menues', 'Menüplan'], ['/kueche/reste', 'Reste freigeben'],
+    ['/kueche/erfassung', 'Tageserfassung'], ['/kasse', 'Kasse']],
+  cashier: [['/kasse', 'Kasse']],
+};
+const HOME = { guest: '/', kitchen: '/kueche', cashier: '/kasse' };
+const ROLE_LABEL = { guest: 'Gast', kitchen: 'Küche', cashier: 'Kasse' };
+
+function parseHash() {
+  const [path, qs] = (location.hash.slice(1) || '/').split('?');
+  return { path: path || '/', query: new URLSearchParams(qs || '') };
+}
+
+function go(path, params) {
+  const qs = params ? `?${new URLSearchParams(params)}` : '';
+  const target = `#${path}${qs}`;
+  if (location.hash === target) render(); else location.hash = target;
+}
+
+async function render() {
+  state.cleanup.forEach((fn) => fn());
+  state.cleanup = [];
+  const { path, query } = parseHash();
+  if (!state.user && path !== '/login') return go('/login');
+  if (state.user) {
+    const route = ROUTES[path];
+    if (!route || !route.roles || !route.roles.includes(state.user.role)) return go(HOME[state.user.role]);
+  }
+  renderChrome(path);
+  setView(main,h('p', { class: 'muted loading' }, 'Lade …'));
+  try {
+    await ROUTES[path].view(main, query);
+  } catch (err) {
+    setView(main,h('div', { class: 'notice error' }, err.message));
+  }
+}
+
+function renderChrome(path) {
+  const nav = document.getElementById('nav');
+  const userbox = document.getElementById('userbox');
+  if (!state.user) { nav.replaceChildren(); userbox.replaceChildren(); return; }
+  nav.replaceChildren(h('div', { class: 'nav-inner' }, NAV[state.user.role].map(([href, label]) =>
+    h('a', { href: `#${href}`, class: href === path ? 'active' : null, 'aria-current': href === path ? 'page' : null }, label))));
+  userbox.replaceChildren(
+    h('span', { class: 'who' }, h('strong', {}, state.user.name), h('small', {}, `${ROLE_LABEL[state.user.role]} · ${state.user.canteen.name}`)),
+    h('button', {
+      class: 'btn ghost small', onClick: async () => {
+        await api('/api/auth/logout', { method: 'POST' });
+        state.user = null; go('/login');
+      },
+    }, 'Abmelden'));
+}
+
+// ------------------------------------------------------------------ Demo-Leiste (nur Demo-Modus)
+
+async function renderDemoBar() {
+  const bar = document.getElementById('demo-bar');
+  if (!state.demo) { bar.hidden = true; return; }
+  const clock = await api('/api/demo/clock');
+  // Differenz zur Serverzeit (Schweizer Zeit inkl. Demo-Versatz) – gleicht auch abweichende Geräteuhren aus
+  state.clockOffsetMs = new Date(clock.now) - Date.now();
+  const timeLabel = h('strong', {});
+  const updateTime = () => {
+    const t = new Date(Date.now() + state.clockOffsetMs);
+    timeLabel.textContent = t.toLocaleString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  };
+  updateTime();
+  const setTime = (body) => async (e) => act(e.currentTarget, async () => {
+    await api('/api/demo/clock', { method: 'POST', body });
+    await renderDemoBar(); render();
+  });
+  bar.replaceChildren(h('div', { class: 'demo-inner' },
+    h('span', {}, state.staticDemo ? 'Offline-Demo (Daten nur in diesem Browser) · Zeit: ' : 'Demo-Modus · Simulierte Zeit: ',
+      timeLabel, clock.offset_s ? ' (verstellt)' : ''),
+    h('span', { class: 'demo-actions' },
+      ['09:55', '10:05', '13:35', '15:30'].map((t) => h('button', { class: 'btn tiny', onClick: setTime({ time: t }) }, t)),
+      h('button', { class: 'btn tiny', onClick: setTime({ reset: true }) }, 'Echtzeit'),
+      h('button', {
+        class: 'btn tiny warn', onClick: async (e) => {
+          const btn = e.currentTarget;
+          if (!await confirmDialog('Alle Daten löschen und frische Demo-Daten anlegen?', { confirmLabel: 'Zurücksetzen' })) return;
+          await act(btn, async () => {
+            await api('/api/demo/reset', { method: 'POST' });
+            state.user = null; await renderDemoBar(); go('/login'); toast('Demo-Daten zurückgesetzt');
+          });
+        },
+      }, 'Daten zurücksetzen'))));
+  bar.hidden = false;
+  clearInterval(renderDemoBar.timer);
+  renderDemoBar.timer = setInterval(updateTime, 15000);
+}
+
+// ------------------------------------------------------------------ US-05 Login per Firmen-E-Mail
+
+async function viewLogin(main, query) {
+  const result = h('div', { 'aria-live': 'polite' });
+  const input = h('input', { type: 'email', id: 'email', required: true, autocomplete: 'email', placeholder: 'vorname.nachname@firma.ch' });
+  const submit = h('button', { class: 'btn primary block', type: 'submit' }, 'Anmelde-Link senden');
+  const form = h('form', {
+    class: 'stack', onSubmit: (e) => {
+      e.preventDefault();
+      act(submit, async () => {
+        const data = await api('/api/auth/request-link', { method: 'POST', body: { email: input.value } });
+        // Offline-Demo: kein echter Link, sondern ein Token, das direkt eingelöst wird
+        const openToken = async (e) => act(e.currentTarget, async () => {
+          await api('/api/auth/verify', { method: 'POST', body: { token: data.demo_token } });
+          state.user = (await api('/api/auth/me')).user;
+          go(HOME[state.user.role]);
+        });
+        result.replaceChildren(h('div', { class: 'notice ok' }, h('p', {}, data.message),
+          data.demo_link ? h('a', { class: 'btn primary', href: data.demo_link }, 'Demo: Link aus der E-Mail öffnen')
+            : data.demo_token ? h('button', { class: 'btn primary', type: 'button', onClick: openToken }, 'Demo: Link aus der E-Mail öffnen') : null));
+      });
+    },
+  }, h('label', { for: 'email' }, 'Firmen-E-Mail'), input, submit);
+
+  setView(main,h('section', { class: 'login' },
+    h('div', { class: 'card login-card' },
+      h('img', { class: 'login-logo', src: 'data:image/png;base64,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', width: 88, height: 88, alt: 'ResteRetter Logo' }),
+      h('h1', {}, 'Vorbestellen statt wegwerfen'),
+      h('p', { class: 'muted' }, 'Melde dich mit deiner Firmen-E-Mail an. Du bekommst einen Link per E-Mail – ganz ohne Passwort.'),
+      query.get('fehler') === 'link' ? h('div', { class: 'notice error' }, 'Der Anmelde-Link ist ungültig, abgelaufen oder wurde schon verwendet. Fordere einen neuen an.') : null,
+      form, result),
+    state.demo ? h('div', { class: 'card demo-accounts' },
+      h('h2', {}, 'Demo-Konten'),
+      h('p', { class: 'muted' }, 'Jede Adresse @muster-ag.ch funktioniert als Gast.'),
+      [['anna.muster@muster-ag.ch', 'Gast'], ['kueche@muster-ag.ch', 'Küche'], ['kasse@muster-ag.ch', 'Kasse']].map(([mail, role]) =>
+        h('button', { class: 'btn ghost block', type: 'button', onClick: () => { input.value = mail; input.focus(); } },
+          h('span', { class: 'pill' }, role), ' ', mail))) : null));
+  input.focus();
+}
+
+// ------------------------------------------------------------------ US-01/02/03 Menüplan & Vorbestellen
+
+async function viewMenuplan(main, query) {
+  const week = query.get('woche');
+  const plan = await api(`/api/menus${week ? `?week=${week}` : ''}`);
+  const { preorders } = await api(`/api/preorders/mine?from=${plan.week_start}`);
+  const orderByDay = Object.fromEntries(preorders.map((p) => [p.day, p]));
+
+  const reload = () => go('/', { woche: plan.week_start });
+  const orderButton = (day, menu) => {
+    const order = orderByDay[day.date];
+    if (order && order.menu.id === menu.id) {
+      return h('div', { class: 'actions' },
+        pill(order.status === 'picked_up' ? '✓ Abgeholt' : '✓ Vorbestellt', 'ok'),
+        order.status === 'active' ? h('a', { class: 'btn ghost small', href: '#/codes' }, 'Abhol-Code') : null,
+        day.ordering_open && order.status === 'active' ? h('button', {
+          class: 'btn danger small', onClick: async (e) => {
+            const btn = e.currentTarget;
+            if (!await confirmDialog(`Vorbestellung «${menu.name}» stornieren?`, { confirmLabel: 'Stornieren' })) return;
+            act(btn, async () => {
+              await api(`/api/preorders/${order.id}`, { method: 'DELETE' });
+              toast('Vorbestellung storniert'); reload();
+            });
+          },
+        }, 'Stornieren') : null);
+    }
+    if (!day.ordering_open) return null;
+    if (order && order.status === 'active') {
+      return h('button', {
+        class: 'btn ghost small', onClick: (e) => act(e.currentTarget, async () => {
+          await api(`/api/preorders/${order.id}`, { method: 'PATCH', body: { menu_id: menu.id } });
+          toast(`Geändert auf «${menu.name}»`); reload();
+        }),
+      }, 'Stattdessen wählen');
+    }
+    if (order) return null;
+    return h('button', {
+      class: 'btn primary small', onClick: (e) => act(e.currentTarget, async () => {
+        const created = await api('/api/preorders', { method: 'POST', body: { menu_id: menu.id } });
+        toast(`Vorbestellt! Abhol-Code ${created.pickup_code}`); reload();
+      }),
+    }, 'Vorbestellen');
+  };
+
+  setView(main,
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Menüplan'), h('p', { class: 'muted' }, `Vorbestellen bis ${state.user.canteen.order_cutoff} Uhr am jeweiligen Tag.`)),
+      weekNav(plan, (w) => go('/', { woche: w }))),
+    h('div', { class: 'days' }, plan.days.map((day) => h('section', { class: `card day${day.date === plan.today ? ' today' : ''}` },
+      h('header', { class: 'day-head' },
+        h('h2', {}, fmtDay(day.date), day.date === plan.today ? pill('Heute', 'brand') : null),
+        day.date < plan.today ? pill('vergangen', 'muted')
+          : day.ordering_open ? pill(`offen bis ${fmtTime(day.cutoff)}`, 'ok') : pill('Bestellschluss vorbei', 'warn')),
+      day.menus.length === 0
+        ? h('p', { class: 'muted' }, 'Für diesen Tag ist noch kein Menü publiziert.')
+        : h('ul', { class: 'menu-list' }, day.menus.map((m) => h('li', { class: `menu-item${orderByDay[day.date]?.menu.id === m.id ? ' chosen' : ''}` },
+          h('div', { class: 'menu-main' },
+            h('div', { class: 'menu-title' }, h('strong', {}, m.name), h('span', { class: 'price' }, chf(m.price_cents))),
+            h('p', {}, m.description),
+            allergenChips(m.allergens)),
+          orderButton(day, m))))))));
+}
+
+function weekNav(plan, onChange) {
+  const start = parseDay(plan.week_start);
+  const end = new Date(start); end.setDate(start.getDate() + 4);
+  const fmt = (d) => d.toLocaleDateString('de-CH', { day: 'numeric', month: 'short' });
+  return h('div', { class: 'week-nav' },
+    h('button', { class: 'btn ghost small', onClick: () => onChange(plan.prev_week), 'aria-label': 'Vorherige Woche' }, '‹'),
+    h('span', {}, h('strong', {}, `KW ${plan.iso_week}`), ` · ${fmt(start)} – ${fmt(end)}`),
+    h('button', { class: 'btn ghost small', onClick: () => onChange(plan.next_week), 'aria-label': 'Nächste Woche' }, '›'),
+    h('button', { class: 'btn ghost small', onClick: () => onChange(plan.today) }, 'Heute'));
+}
+
+// ------------------------------------------------------------------ US-04 Meine Abhol-Codes
+
+async function viewCodes(main) {
+  const [{ preorders }, { reservations }] = await Promise.all([
+    api('/api/preorders/mine'), api('/api/rescue-reservations/mine')]);
+  const tickets = [
+    ...reservations.map((r) => ({ code: r.pickup_code, status: r.status, day: r.offer.day, kind: 'Gerettete Portion',
+      title: r.offer.menu.name, info: `Abholung ${r.offer.pickup_from}–${r.offer.pickup_until} Uhr · ${chf(r.offer.price_cents)}` })),
+    ...preorders.map((p) => ({ code: p.pickup_code, status: p.status, day: p.day, kind: 'Vorbestellung',
+      title: p.menu.name, info: chf(p.menu.price_cents) })),
+  ].sort((a, b) => a.day.localeCompare(b.day));
+
+  if (!tickets.length) {
+    setView(main,empty('Noch keine Abhol-Codes', 'Bestelle ein Menü vor oder rette eine Portion – dein Code erscheint dann hier.',
+      h('a', { class: 'btn primary', href: '#/' }, 'Zum Menüplan'), ' ', h('a', { class: 'btn ghost', href: '#/retten' }, 'Essen retten')));
+    return;
+  }
+  setView(main,
+    h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Meine Abhol-Codes'),
+      h('p', { class: 'muted' }, 'Zeige den QR-Code an der Ausgabe – ohne Anstehen an der Kasse.'))),
+    h('div', { class: 'tickets' }, tickets.map((t) => h('article', { class: `card ticket${t.status === 'picked_up' ? ' used' : ''}` },
+      h('div', { class: 'ticket-head' }, pill(t.kind, t.kind === 'Vorbestellung' ? 'brand' : 'rescue'), h('span', { class: 'muted' }, fmtShort(t.day))),
+      qrImage(t.code, t.status === 'picked_up'),
+      h('div', { class: 'code' }, t.code),
+      h('strong', {}, t.title),
+      h('p', { class: 'muted' }, t.info),
+      t.status === 'picked_up' ? pill('✓ Abgeholt', 'ok') : null))));
+}
+
+// ------------------------------------------------------------------ US-06 Essen retten
+
+async function viewRescue(main) {
+  const { offers } = await api('/api/rescue-offers');
+  const visible = offers.filter((o) => o.my_reservation || o.open);
+  every(30000, () => { if (!document.hidden) render(); });
+
+  const card = (o) => {
+    const mine = o.my_reservation;
+    let action;
+    if (mine) {
+      action = h('div', { class: 'reserved-box' },
+        qrImage(mine.pickup_code, mine.status === 'picked_up'),
+        h('div', { class: 'code' }, mine.pickup_code),
+        mine.status === 'picked_up' ? pill('✓ Abgeholt', 'ok') : h('p', {}, `Bitte zwischen ${o.pickup_from} und ${o.pickup_until} Uhr abholen.`),
+        mine.status === 'active' && o.open ? h('button', {
+          class: 'btn danger small', onClick: async (e) => {
+            const btn = e.currentTarget;
+            if (!await confirmDialog('Reservation stornieren? Die Portion wird wieder für andere freigegeben.', { confirmLabel: 'Stornieren' })) return;
+            act(btn, async () => {
+              await api(`/api/rescue-reservations/${mine.id}`, { method: 'DELETE' });
+              toast('Reservation storniert'); render();
+            });
+          },
+        }, 'Stornieren') : null);
+    } else if (o.available > 0) {
+      action = h('button', {
+        class: 'btn rescue block', onClick: (e) => act(e.currentTarget, async () => {
+          const r = await api(`/api/rescue-offers/${o.id}/reserve`, { method: 'POST' });
+          toast(`Gerettet! Abhol-Code ${r.pickup_code}`); render();
+        }),
+      }, `Für ${chf(o.price_cents)} reservieren`);
+    } else {
+      action = h('button', { class: 'btn block', disabled: true }, 'Leider vergriffen');
+    }
+    return h('article', { class: `card offer${o.available === 0 && !mine ? ' soldout' : ''}` },
+      h('div', { class: 'offer-head' }, h('strong', {}, o.menu.name), pill(`−${o.discount_pct}%`, 'rescue')),
+      h('p', { class: 'muted' }, o.menu.description),
+      h('div', { class: 'offer-price' }, h('s', {}, chf(o.menu.price_cents)), h('span', { class: 'price big' }, chf(o.price_cents))),
+      h('div', { class: 'offer-meta' },
+        h('span', {}, `Noch ${o.available} von ${o.portions} Portionen`),
+        h('span', {}, `Abholung ${o.pickup_from}–${o.pickup_until} Uhr`)),
+      h('div', { class: 'meter' }, h('span', { style: `width:${o.portions ? (100 * o.available / o.portions) : 0}%` })),
+      action);
+  };
+
+  setView(main,
+    h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Essen retten'),
+      h('p', { class: 'muted' }, 'Übrig gebliebene Portionen von heute – günstiger und gegen Food Waste.'))),
+    visible.length
+      ? h('div', { class: 'offers' }, visible.map(card))
+      : empty('Gerade keine Restportionen', 'Die Küche gibt übrig gebliebene Portionen meist nach dem Mittagsservice (ca. 13:30 Uhr) frei. Schau dann wieder vorbei.'));
+}
+
+// ------------------------------------------------------------------ US-11 Küche: Übersicht Vorbestellungen
+
+async function viewKitchenDashboard(main, query) {
+  const day = query.get('tag');
+  const s = await api(`/api/kitchen/summary${day ? `?day=${day}` : ''}`);
+  const { offers } = await api(`/api/rescue-offers?day=${s.day}`);
+  every(30000, () => { if (!document.hidden) render(); });
+  const max = Math.max(1, ...s.menus.map((m) => m.preorders));
+
+  setView(main,
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Vorbestellungen'), h('p', { class: 'muted' }, fmtDay(s.day))),
+      dayPicker(s.day, (d) => go('/kueche', { tag: d }))),
+    h('div', { class: `notice ${s.final ? 'ok' : 'info'}` }, s.final
+      ? `Bestellschluss ${s.cutoff} Uhr ist vorbei – die Zahlen sind final. Jetzt Produktionsmenge festlegen.`
+      : `Bestellungen laufen noch bis ${s.cutoff} Uhr (Stand ${s.as_of} Uhr, aktualisiert sich automatisch).`),
+    h('div', { class: 'stats' },
+      stat(s.total_preorders, 'Vorbestellungen total'),
+      stat(s.menus.reduce((a, m) => a + m.preorders_picked_up, 0), 'davon abgeholt'),
+      stat(offers.reduce((a, o) => a + o.reserved, 0), 'Portionen gerettet')),
+    s.menus.length === 0
+      ? empty('Kein Menü an diesem Tag', 'Erfasse zuerst Menüs im Menüplan.', h('a', { class: 'btn primary', href: '#/kueche/menues' }, 'Zum Menüplan'))
+      : h('div', { class: 'card' }, h('table', { class: 'table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Menü'), h('th', { class: 'num' }, 'Vorbestellt'), h('th', { class: 'num' }, 'Abgeholt'), h('th', { class: 'bar-col' }, ''))),
+        h('tbody', {}, s.menus.map((m) => h('tr', {},
+          h('td', {}, m.name),
+          h('td', { class: 'num big' }, m.preorders),
+          h('td', { class: 'num' }, m.preorders_picked_up),
+          h('td', { class: 'bar-col' }, h('div', { class: 'bar' }, h('span', { style: `width:${100 * m.preorders / max}%` })))))))),
+    offers.length ? h('div', { class: 'card' }, h('h2', {}, 'Freigegebene Restportionen'),
+      h('ul', { class: 'plain' }, offers.map((o) => h('li', {}, h('strong', {}, o.menu.name), ` – ${o.reserved} von ${o.portions} reserviert, Abholung ${o.pickup_from}–${o.pickup_until}`)))) : null);
+}
+
+const stat = (value, label) => h('div', { class: 'card stat' }, h('span', { class: 'stat-value' }, value), h('span', { class: 'muted' }, label));
+const dayPicker = (value, onChange, max) => h('label', { class: 'day-picker' }, 'Tag ',
+  h('input', { type: 'date', value, max, onChange: (e) => e.target.value && onChange(e.target.value) }));
+
+// ------------------------------------------------------------------ US-10 Küche: Menüs erfassen & kopieren
+
+async function viewKitchenMenus(main, query) {
+  const plan = await api(`/api/menus${query.get('woche') ? `?week=${query.get('woche')}` : ''}`);
+  const reload = () => go('/kueche/menues', { woche: plan.week_start });
+  const formSlot = h('div', {});
+
+  const showForm = (menu = null) => {
+    const firstOpenDay = plan.days.find((d) => d.date >= plan.today)?.date;
+    const f = {
+      day: h('select', { id: 'f-day', required: true }, plan.days.map((d) =>
+        h('option', { value: d.date, disabled: d.date < plan.today, selected: (menu ? menu.day : firstOpenDay) === d.date }, fmtDay(d.date)))),
+      name: h('input', { id: 'f-name', required: true, maxlength: 80, value: menu?.name ?? '', placeholder: 'z.B. Menü Vegi' }),
+      description: h('textarea', { id: 'f-desc', rows: 2, maxlength: 300, placeholder: 'Beilagen, Zubereitung …' }, menu?.description ?? ''),
+      price: h('input', { id: 'f-price', type: 'number', min: 0, max: 100, step: '0.05', required: true, value: menu ? (menu.price_cents / 100).toFixed(2) : '' }),
+    };
+    const checks = Object.entries(state.allergens).map(([code, label]) =>
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', value: code, checked: menu?.allergens.includes(code) }), label));
+    const submit = h('button', { class: 'btn primary', type: 'submit' }, menu ? 'Änderungen speichern' : 'Menü hinzufügen');
+    formSlot.replaceChildren(h('form', {
+      class: 'card form-grid', onSubmit: (e) => {
+        e.preventDefault();
+        const body = {
+          day: f.day.value, name: f.name.value, description: f.description.value, price_chf: f.price.value,
+          allergens: checks.map((c) => c.querySelector('input')).filter((i) => i.checked).map((i) => i.value),
+        };
+        act(submit, async () => {
+          await api(menu ? `/api/menus/${menu.id}` : '/api/menus', { method: menu ? 'PUT' : 'POST', body });
+          toast(menu ? 'Menü gespeichert' : 'Menü hinzugefügt'); reload();
+        });
+      },
+    },
+      h('h2', { class: 'span-2' }, menu ? `«${menu.name}» bearbeiten` : 'Neues Menü'),
+      h('label', { for: 'f-day' }, 'Tag', f.day),
+      h('label', { for: 'f-price' }, 'Preis (CHF)', f.price),
+      h('label', { for: 'f-name', class: 'span-2' }, 'Name', f.name),
+      h('label', { for: 'f-desc', class: 'span-2' }, 'Beschreibung', f.description),
+      h('fieldset', { class: 'span-2' }, h('legend', {}, 'Allergene'), h('div', { class: 'check-grid' }, checks)),
+      h('div', { class: 'span-2 actions' }, submit, menu ? h('button', { class: 'btn ghost', type: 'button', onClick: () => showForm() }, 'Abbrechen') : null)));
+    if (menu) formSlot.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const copyBtn = h('button', {
+    class: 'btn ghost', onClick: (e) => act(e.currentTarget, async () => {
+      const r = await api('/api/menus/copy-week', { method: 'POST', body: { source_week: plan.prev_week, target_week: plan.week_start } });
+      toast(r.copied ? `${r.copied} Menüs aus der Vorwoche übernommen${r.skipped ? ` (${r.skipped} übersprungen)` : ''}` : 'Nichts übernommen – Menüs existieren bereits oder Tage sind vorbei.', r.copied ? 'ok' : 'info');
+      reload();
+    }),
+  }, '⧉ Menüs der Vorwoche übernehmen');
+
+  setView(main,
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Menüplan verwalten'), h('p', { class: 'muted' }, 'Menüs erfassen, bearbeiten und aus der Vorwoche übernehmen.')),
+      weekNav(plan, (w) => go('/kueche/menues', { woche: w }))),
+    h('div', { class: 'toolbar' }, copyBtn),
+    formSlot,
+    h('div', { class: 'days' }, plan.days.map((day) => h('section', { class: `card day${day.date === plan.today ? ' today' : ''}` },
+      h('header', { class: 'day-head' }, h('h2', {}, fmtDay(day.date)), h('span', { class: 'muted' }, `${day.menus.length} Menüs`)),
+      day.menus.length === 0 ? h('p', { class: 'muted' }, 'Noch keine Menüs.') : h('ul', { class: 'menu-list' }, day.menus.map((m) =>
+        h('li', { class: 'menu-item' },
+          h('div', { class: 'menu-main' },
+            h('div', { class: 'menu-title' }, h('strong', {}, m.name), h('span', { class: 'price' }, chf(m.price_cents))),
+            h('p', {}, m.description), allergenChips(m.allergens)),
+          day.date >= plan.today ? h('div', { class: 'actions' },
+            h('button', { class: 'btn ghost small', onClick: () => showForm(m) }, 'Bearbeiten'),
+            h('button', {
+              class: 'btn danger small', onClick: async (e) => {
+                const btn = e.currentTarget;
+                if (!await confirmDialog(`Menü «${m.name}» löschen?`, { confirmLabel: 'Löschen' })) return;
+                act(btn, async () => { await api(`/api/menus/${m.id}`, { method: 'DELETE' }); toast('Menü gelöscht'); reload(); });
+              },
+            }, 'Löschen')) : null)))))));
+  showForm();
+}
+
+// ------------------------------------------------------------------ US-12 Küche: Restportionen freigeben
+
+async function viewKitchenRescue(main) {
+  const [plan, { offers }] = await Promise.all([api('/api/menus'), api('/api/rescue-offers')]);
+  const todayMenus = plan.days.find((d) => d.date === plan.today)?.menus ?? [];
+  const offeredIds = new Set(offers.map((o) => o.menu.id));
+  const free = todayMenus.filter((m) => !offeredIds.has(m.id));
+
+  let formCard;
+  if (!todayMenus.length) {
+    formCard = empty('Heute keine Menüs', 'Restportionen können nur für Menüs des heutigen Tages freigegeben werden.');
+  } else if (!free.length) {
+    formCard = h('div', { class: 'notice info' }, 'Für alle heutigen Menüs sind bereits Restportionen freigegeben. Passe unten die Anzahl an.');
+  } else {
+    const menuSel = h('select', { id: 'r-menu' }, free.map((m) => h('option', { value: m.id }, `${m.name} (${chf(m.price_cents)})`)));
+    const portions = h('input', { id: 'r-portions', type: 'number', min: 1, max: 500, value: 5, required: true });
+    const discount = h('select', { id: 'r-discount' }, [30, 40, 50, 60, 70].map((p) => h('option', { value: p, selected: p === 50 }, `${p} %`)));
+    const from = h('input', { id: 'r-from', type: 'time', value: '13:30', required: true });
+    const until = h('input', { id: 'r-until', type: 'time', value: '15:00', required: true });
+    const preview = h('strong', {});
+    const updatePreview = () => {
+      const m = free.find((x) => String(x.id) === menuSel.value);
+      preview.textContent = `${chf(rescuePrice(m.price_cents, Number(discount.value)))} statt ${chf(m.price_cents)}`;
+    };
+    menuSel.addEventListener('change', updatePreview); discount.addEventListener('change', updatePreview); updatePreview();
+    const submit = h('button', { class: 'btn rescue', type: 'submit' }, 'Portionen freigeben');
+    formCard = h('form', {
+      class: 'card form-grid', onSubmit: (e) => {
+        e.preventDefault();
+        act(submit, async () => {
+          await api('/api/rescue-offers', {
+            method: 'POST',
+            body: { menu_id: Number(menuSel.value), portions: Number(portions.value), discount_pct: Number(discount.value), pickup_from: from.value, pickup_until: until.value },
+          });
+          toast('Restportionen freigegeben – Gäste sehen sie jetzt in der App'); render();
+        });
+      },
+    },
+      h('h2', { class: 'span-2' }, 'Übrig gebliebene Portionen melden'),
+      h('label', { for: 'r-menu', class: 'span-2' }, 'Menü', menuSel),
+      h('label', { for: 'r-portions' }, 'Anzahl Portionen', portions),
+      h('label', { for: 'r-discount' }, 'Rabatt', discount),
+      h('label', { for: 'r-from' }, 'Abholung ab', from),
+      h('label', { for: 'r-until' }, 'Abholung bis', until),
+      h('p', { class: 'span-2' }, 'Preis für Gäste: ', preview),
+      h('div', { class: 'span-2 actions' }, submit));
+  }
+
+  setView(main,
+    h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Reste freigeben'), h('p', { class: 'muted' }, fmtDay(plan.today)))),
+    formCard,
+    offers.length ? h('div', { class: 'card' }, h('h2', {}, 'Heute freigegeben'),
+      h('table', { class: 'table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Menü'), h('th', {}, 'Preis'), h('th', {}, 'Abholung'), h('th', { class: 'num' }, 'Reserviert'), h('th', {}, 'Freigegeben'))),
+        h('tbody', {}, offers.map((o) => {
+          const input = h('input', { type: 'number', min: o.reserved, max: 500, value: o.portions, class: 'narrow', 'aria-label': `Portionen ${o.menu.name}` });
+          return h('tr', {},
+            h('td', {}, o.menu.name), h('td', {}, `${chf(o.price_cents)} (−${o.discount_pct}%)`),
+            h('td', {}, `${o.pickup_from}–${o.pickup_until}`), h('td', { class: 'num' }, `${o.reserved}`),
+            h('td', {}, h('div', { class: 'inline' }, input, h('button', {
+              class: 'btn ghost small', onClick: (e) => act(e.currentTarget, async () => {
+                await api(`/api/rescue-offers/${o.id}`, { method: 'PATCH', body: { portions: Number(input.value) } });
+                toast('Anzahl angepasst'); render();
+              }),
+            }, 'Speichern'))));
+        })))) : null);
+}
+
+// ------------------------------------------------------------------ US-14 Küche: Tageserfassung
+
+async function viewKitchenTally(main, query) {
+  const day = query.get('tag');
+  const t = await api(`/api/kitchen/tally${day ? `?day=${day}` : ''}`);
+  const todayIso = (await api('/api/menus')).today;
+  const rows = t.entries.map((e) => {
+    const inp = (field, fallback) => h('input', { type: 'number', min: 0, class: 'narrow', value: e[field] ?? fallback ?? '', 'aria-label': `${field} ${e.menu_name}`, required: true });
+    const r = { e, produced: inp('produced'), issued: inp('issued', e.app_issued || ''), wasted: inp('wasted'), quote: h('span', { class: 'muted' }) };
+    const update = () => {
+      const p = Number(r.produced.value), w = Number(r.wasted.value);
+      r.quote.textContent = p > 0 && r.wasted.value !== '' ? `${Math.round(100 * w / p)} %` : '–';
+    };
+    [r.produced, r.wasted].forEach((i) => i.addEventListener('input', update)); update();
+    return r;
+  });
+  const submit = h('button', { class: 'btn primary', type: 'submit' }, 'Tageswerte speichern');
+
+  setView(main,
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Tageserfassung'), h('p', { class: 'muted' }, `${fmtDay(t.day)} – produzierte, ausgegebene und entsorgte Portionen`)),
+      dayPicker(t.day, (d) => go('/kueche/erfassung', { tag: d }), todayIso)),
+    rows.length === 0 ? empty('Kein Menü an diesem Tag', 'Für diesen Tag gibt es nichts zu erfassen.') : h('form', {
+      class: 'card', onSubmit: (ev) => {
+        ev.preventDefault();
+        act(submit, async () => {
+          await api('/api/kitchen/tally', {
+            method: 'PUT',
+            body: { day: t.day, entries: rows.map((r) => ({ menu_id: r.e.menu_id, produced: r.produced.value, issued: r.issued.value, wasted: r.wasted.value })) },
+          });
+          toast('Tageswerte gespeichert'); render();
+        });
+      },
+    },
+      h('table', { class: 'table' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Menü'), h('th', {}, 'Produziert'), h('th', {}, 'Ausgegeben'), h('th', {}, 'Entsorgt'), h('th', {}, 'Waste-Quote'))),
+        h('tbody', {}, rows.map((r) => h('tr', {},
+          h('td', {}, r.e.menu_name, r.e.saved ? h('small', { class: 'muted block' }, '✓ gespeichert') : null),
+          h('td', {}, r.produced),
+          h('td', {}, r.issued, h('small', { class: 'muted block' }, `davon per App: ${r.e.app_issued}`)),
+          h('td', {}, r.wasted),
+          h('td', {}, r.quote))))),
+      h('div', { class: 'actions' }, submit)));
+}
+
+// ------------------------------------------------------------------ US-13 Kasse: Codes scannen & abhaken
+
+async function viewCashier(main) {
+  const input = h('input', { id: 'code', class: 'code-input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'z.B. V-7K3PQA' });
+  const result = h('div', { 'aria-live': 'polite' });
+  const log = h('ul', { class: 'plain log' });
+  const scanSlot = h('div', {});
+  const checkBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Prüfen');
+
+  const check = async (code) => {
+    if (!code.trim()) return;
+    await act(checkBtn, async () => {
+      try {
+        showResult(await api(`/api/pickup/${encodeURIComponent(code.trim())}`));
+      } catch (err) {
+        result.replaceChildren(h('div', { class: 'card result bad' }, h('h2', {}, '✕ ', err.message)));
+      }
+    });
+  };
+
+  const showResult = (r) => {
+    const confirmBtn = r.valid ? h('button', {
+      class: 'btn primary big-btn', onClick: (e) => act(e.currentTarget, async () => {
+        await api(`/api/pickup/${encodeURIComponent(r.code)}/confirm`, { method: 'POST' });
+        toast(`✓ ${r.menu_name} ausgegeben`);
+        log.prepend(h('li', {}, h('span', { class: 'muted' }, new Date(Date.now() + state.clockOffsetMs).toTimeString().slice(0, 5)), ` ${r.code} · ${r.menu_name} · ${r.guest_name}`));
+        result.replaceChildren(); input.value = ''; input.focus();
+      }),
+    }, 'Ausgabe bestätigen') : null;
+    result.replaceChildren(h('div', { class: `card result ${r.valid ? (r.warnings.length ? 'warn' : 'good') : 'bad'}` },
+      h('div', { class: 'result-head' }, pill(r.type_label, r.type === 'preorder' ? 'brand' : 'rescue'), h('span', { class: 'code small' }, r.code)),
+      h('h2', {}, r.valid ? '✓ ' : '✕ ', r.menu_name),
+      h('p', {}, `${r.guest_name} · ${r.guest_email}`),
+      r.valid ? h('p', { class: 'charge' }, 'Zu verrechnen: ', h('strong', {}, chf(r.price_cents))) : null,
+      r.problems.map((p) => h('div', { class: 'notice error' }, p)),
+      r.warnings.map((w) => h('div', { class: 'notice warn' }, w)),
+      confirmBtn));
+    confirmBtn?.focus(); // Enter bestätigt direkt
+  };
+
+  const startScanner = async () => {
+    const video = h('video', { class: 'scanner', playsinline: true, muted: true });
+    const stopBtn = h('button', { class: 'btn ghost small', onClick: () => stop() }, 'Kamera schliessen');
+    scanSlot.replaceChildren(h('div', { class: 'card scan-card' }, video, stopBtn));
+    let stream, running = true;
+    const stop = () => { running = false; stream?.getTracks().forEach((t) => t.stop()); scanSlot.replaceChildren(); };
+    state.cleanup.push(stop);
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch {
+      stop(); toast('Kein Kamerazugriff – Code bitte eintippen oder Handscanner verwenden.', 'error'); return;
+    }
+    video.srcObject = stream; await video.play();
+    const decode = await makeQrDecoder();
+    const loop = async () => {
+      if (!running) return;
+      const code = await decode(video).catch(() => null);
+      if (code) { stop(); input.value = code; check(code); return; }
+      setTimeout(loop, 250);
+    };
+    loop();
+  };
+
+  setView(main,
+    h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Ausgabe & Kasse'),
+      h('p', { class: 'muted' }, 'QR-Code scannen (Kamera oder Handscanner) oder Code eintippen.'))),
+    h('form', { class: 'card scan-form', onSubmit: (e) => { e.preventDefault(); check(input.value); } },
+      h('label', { for: 'code' }, 'Abhol-Code'),
+      h('div', { class: 'inline' }, input, checkBtn,
+        navigator.mediaDevices?.getUserMedia && !state.staticDemo ? h('button', { class: 'btn ghost', type: 'button', onClick: startScanner }, '📷 Kamera') : null)),
+    scanSlot, result,
+    h('div', { class: 'card' }, h('h2', {}, 'In dieser Sitzung ausgegeben'), log));
+  input.focus();
+}
+
+/** QR-Erkennung: native BarcodeDetector (Android/Chrome) oder Fallback jsQR (lädt erst bei Bedarf). */
+async function makeQrDecoder() {
+  if ('BarcodeDetector' in window) {
+    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+    return async (video) => (await detector.detect(video))[0]?.rawValue;
+  }
+  if (!window.jsQR) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = resolve; s.onerror = reject;
+      document.head.append(s);
+    });
+  }
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return async (video) => {
+    if (!video.videoWidth) return null;
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+    return window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data;
+  };
+}
+
+// ------------------------------------------------------------------ Start
+
+async function boot() {
+  const [config, meta, me] = await Promise.all([api('/api/config'), api('/api/meta'), api('/api/auth/me')]);
+  state.demo = config.demo_mode;
+  state.staticDemo = !!config.static_demo;
+  state.allergens = meta.allergens;
+  state.user = me.user;
+  await renderDemoBar();
+  window.addEventListener('hashchange', render);
+  render();
+}
+
+boot().catch((err) => setView(main,h('div', { class: 'notice error' }, `App konnte nicht starten: ${err.message}`)));
+
+</script>

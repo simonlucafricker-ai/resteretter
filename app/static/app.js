@@ -28,6 +28,12 @@ function setView(el, ...children) {
 }
 
 async function api(path, { method = 'GET', body } = {}) {
+  if (window.RR_MOCK) {   // Offline-Demo (demo/): dieselbe API, aber im Browser statt auf dem Server
+    try { return await window.RR_MOCK(path, { method, body }); } catch (err) {
+      if (err.status === 401 && state.user) { state.user = null; go('/login'); }
+      throw err;
+    }
+  }
   const res = await fetch(path, {
     method,
     credentials: 'same-origin',
@@ -102,7 +108,7 @@ const allergenChips = (codes) => codes.length
   ? h('div', { class: 'chips', 'aria-label': 'Allergene' }, codes.map((c) => h('span', { class: 'chip' }, state.allergens[c] || c)))
   : h('div', { class: 'chips' }, h('span', { class: 'chip chip-none' }, 'ohne deklarationspflichtige Allergene'));
 const empty = (title, text, ...actions) => h('div', { class: 'empty' }, h('h2', {}, title), h('p', {}, text), actions);
-const qrImage = (code, dim = false) => h('img', { class: `qr${dim ? ' dim' : ''}`, src: `/api/codes/${encodeURIComponent(code)}.svg`, alt: `QR-Code ${code}`, width: 180, height: 180 });
+const qrImage = (code, dim = false) => h('img', { class: `qr${dim ? ' dim' : ''}`, src: window.RR_QR ? window.RR_QR(code) : `/api/codes/${encodeURIComponent(code)}.svg`, alt: `QR-Code ${code}`, width: 180, height: 180 });
 
 // ------------------------------------------------------------------ Routing
 
@@ -190,7 +196,8 @@ async function renderDemoBar() {
     await renderDemoBar(); render();
   });
   bar.replaceChildren(h('div', { class: 'demo-inner' },
-    h('span', {}, 'Demo-Modus · Simulierte Zeit: ', timeLabel, clock.offset_s ? ' (verstellt)' : ''),
+    h('span', {}, state.staticDemo ? 'Offline-Demo (Daten nur in diesem Browser) · Zeit: ' : 'Demo-Modus · Simulierte Zeit: ',
+      timeLabel, clock.offset_s ? ' (verstellt)' : ''),
     h('span', { class: 'demo-actions' },
       ['09:55', '10:05', '13:35', '15:30'].map((t) => h('button', { class: 'btn tiny', onClick: setTime({ time: t }) }, t)),
       h('button', { class: 'btn tiny', onClick: setTime({ reset: true }) }, 'Echtzeit'),
@@ -220,8 +227,15 @@ async function viewLogin(main, query) {
       e.preventDefault();
       act(submit, async () => {
         const data = await api('/api/auth/request-link', { method: 'POST', body: { email: input.value } });
+        // Offline-Demo: kein echter Link, sondern ein Token, das direkt eingelöst wird
+        const openToken = async (e) => act(e.currentTarget, async () => {
+          await api('/api/auth/verify', { method: 'POST', body: { token: data.demo_token } });
+          state.user = (await api('/api/auth/me')).user;
+          go(HOME[state.user.role]);
+        });
         result.replaceChildren(h('div', { class: 'notice ok' }, h('p', {}, data.message),
-          data.demo_link ? h('a', { class: 'btn primary', href: data.demo_link }, 'Demo: Link aus der E-Mail öffnen') : null));
+          data.demo_link ? h('a', { class: 'btn primary', href: data.demo_link }, 'Demo: Link aus der E-Mail öffnen')
+            : data.demo_token ? h('button', { class: 'btn primary', type: 'button', onClick: openToken }, 'Demo: Link aus der E-Mail öffnen') : null));
       });
     },
   }, h('label', { for: 'email' }, 'Firmen-E-Mail'), input, submit);
@@ -693,7 +707,7 @@ async function viewCashier(main) {
     h('form', { class: 'card scan-form', onSubmit: (e) => { e.preventDefault(); check(input.value); } },
       h('label', { for: 'code' }, 'Abhol-Code'),
       h('div', { class: 'inline' }, input, checkBtn,
-        navigator.mediaDevices?.getUserMedia ? h('button', { class: 'btn ghost', type: 'button', onClick: startScanner }, '📷 Kamera') : null)),
+        navigator.mediaDevices?.getUserMedia && !state.staticDemo ? h('button', { class: 'btn ghost', type: 'button', onClick: startScanner }, '📷 Kamera') : null)),
     scanSlot, result,
     h('div', { class: 'card' }, h('h2', {}, 'In dieser Sitzung ausgegeben'), log));
   input.focus();
@@ -728,6 +742,7 @@ async function makeQrDecoder() {
 async function boot() {
   const [config, meta, me] = await Promise.all([api('/api/config'), api('/api/meta'), api('/api/auth/me')]);
   state.demo = config.demo_mode;
+  state.staticDemo = !!config.static_demo;
   state.allergens = meta.allergens;
   state.user = me.user;
   await renderDemoBar();
