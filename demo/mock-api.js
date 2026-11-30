@@ -148,6 +148,22 @@
   let db = load();
   if (!db || !Array.isArray(db.menus)) { db = seed(); save(); }
 
+  /** Wie seed.ensure_current_week_menus: leere aktuelle Woche übernimmt die Menüs der letzten Woche. */
+  function ensureCurrentWeekMenus() {
+    const monday = weekStart(now());
+    const mon = isoDate(monday); const fri = isoDate(addDays(monday, 4));
+    if (db.menus.some((m) => m.day >= mon && m.day <= fri)) return;
+    const older = db.menus.filter((m) => m.day < mon).map((m) => m.day).sort();
+    if (!older.length) return;
+    const srcMonday = weekStart(parseDay(older[older.length - 1]));
+    const delta = Math.round((monday - srcMonday) / 86400000);
+    const srcFri = isoDate(addDays(srcMonday, 4));
+    db.menus.filter((m) => m.day >= isoDate(srcMonday) && m.day <= srcFri).forEach((m) => {
+      db.menus.push({ ...clone(m), id: db.seq++, day: isoDate(addDays(parseDay(m.day), delta)) });
+    });
+    save();
+  }
+
   // ------------------------------------------------------------------ Lesen & Formatieren
   const userById = (id) => db.users.find((u) => u.id === id);
   const menuById = (id) => db.menus.find((m) => m.id === Number(id));
@@ -494,6 +510,7 @@
     const url = new URL(path, 'http://demo.local');
     const route = routes.find((r) => r.method === method && r.re.test(url.pathname));
     if (!route) throw err('Diese Funktion gibt es in der Demo nicht.', 404);
+    ensureCurrentWeekMenus();
     const snapshot = JSON.stringify(db);
     try {
       const result = route.handler({ params: url.pathname.match(route.re).slice(1), query: url.searchParams, body: body || {} });

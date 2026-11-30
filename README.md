@@ -47,6 +47,11 @@ doppelklicken, fertig. Sie verwendet die echte Oberfläche, ersetzt aber den Ser
 Einschränkungen: Daten bleiben nur in diesem Browser (kein Austausch zwischen Geräten), kein Kamera-Scan.
 Nach Änderungen an der App neu bauen mit `.venv\Scripts\python.exe demo\build_demo.py`.
 
+### Vom Laptop aus teilen (Cloudflare-Tunnel)
+
+Die echte App per `https://…trycloudflare.com`-Link fürs Team oder für Testpersonen freigeben, solange der
+Laptop läuft. Gemeinsame Daten, Kamera-Scan funktioniert. Anleitung: [`docs/cloudflare-tunnel.md`](docs/cloudflare-tunnel.md).
+
 ### Online stellen
 
 Die App läuft auch auf einem Webserver. Team und Dozentin öffnen dann nur einen Link.

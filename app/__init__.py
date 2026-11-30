@@ -1,6 +1,7 @@
 """ResteRetter – MVP. Flask-App-Fabrik."""
 import os
 import secrets
+import sqlite3
 from datetime import timedelta
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -36,6 +37,21 @@ def create_app(config: dict | None = None) -> Flask:
     if app.config["DEMO_MODE"]:
         from . import demo
         app.register_blueprint(demo.bp)
+
+        @app.before_request
+        def keep_demo_menus_current():
+            """Einmal pro Tag: leere aktuelle Woche mit den Menüs der letzten Woche füllen (nur Demo)."""
+            from . import clock
+            from .db import get_db
+            from .seed import ensure_current_week_menus
+            today = clock.today()
+            if app.config.get("_DEMO_MENUS_CHECKED") == today:
+                return
+            try:
+                ensure_current_week_menus(get_db(), today)
+            except sqlite3.OperationalError:   # Datenbank noch nicht angelegt
+                return
+            app.config["_DEMO_MENUS_CHECKED"] = today
 
     @app.get("/")
     def index():

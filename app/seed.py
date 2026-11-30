@@ -8,6 +8,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import rules
+from .db import transaction
 
 DOMAIN = "muster-ag.ch"
 STAFF = [
@@ -50,6 +51,40 @@ def ensure_demo_data(db, today: date) -> bool:
     except sqlite3.IntegrityError:
         return False
     return True
+
+
+def ensure_current_week_menus(db, today: date) -> int:
+    """Demo: Hat die aktuelle Woche keine Menüs, werden die Menüs der letzten Woche mit Menüs übernommen.
+
+    Ohne das veralten die Demo-Daten: Eine Woche nach dem ersten Start wäre der Menüplan leer.
+    Bestehende Daten (Bestellungen, Tageserfassung) bleiben unverändert. Rückgabe: Anzahl kopierter Menüs.
+    """
+    monday = today - timedelta(days=today.weekday())
+    friday = monday + timedelta(days=4)
+    if db.execute("SELECT 1 FROM menu WHERE day BETWEEN ? AND ? LIMIT 1",
+                  (monday.isoformat(), friday.isoformat())).fetchone():
+        return 0
+    last = db.execute("SELECT MAX(day) FROM menu WHERE day < ?", (monday.isoformat(),)).fetchone()[0]
+    if last is None:
+        return 0
+    last_day = date.fromisoformat(last)
+    source_monday = last_day - timedelta(days=last_day.weekday())
+    delta = monday - source_monday
+    created = datetime.combine(today, datetime.min.time()).isoformat()
+    with transaction(db):
+        # erneut prüfen: ein zweiter Server-Prozess könnte gleichzeitig kopiert haben
+        if db.execute("SELECT 1 FROM menu WHERE day BETWEEN ? AND ? LIMIT 1",
+                      (monday.isoformat(), friday.isoformat())).fetchone():
+            return 0
+        rows = db.execute("SELECT * FROM menu WHERE day BETWEEN ? AND ? ORDER BY day, id",
+                          (source_monday.isoformat(), (source_monday + timedelta(days=4)).isoformat())).fetchall()
+        for r in rows:
+            db.execute(
+                "INSERT INTO menu (canteen_id, day, name, description, price_cents, allergens, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (r["canteen_id"], (date.fromisoformat(r["day"]) + delta).isoformat(), r["name"],
+                 r["description"], r["price_cents"], r["allergens"], created))
+    return len(rows)
 
 
 def seed_demo(db, today: date, cutoff: str = "10:00"):
