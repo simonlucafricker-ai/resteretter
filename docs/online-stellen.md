@@ -23,7 +23,7 @@ git clone https://github.com/simonlucafricker-ai/resteretter.git
 cd resteretter
 ```
 
-Ist das Repository privat, fragt Git nach Benutzername und Passwort. Als «Passwort» gibt man **nicht** das
+Das Repository ist öffentlich, es braucht also keine Anmeldung. Wäre es privat, fragt Git nach Benutzername und Passwort. Als «Passwort» gibt man **nicht** das
 GitHub-Passwort ein, sondern einen *Personal Access Token*: auf GitHub unter *Settings → Developer settings →
 Personal access tokens → Fine-grained tokens* einen Token nur für das Repository `resteretter` mit Leserecht
 (*Contents: Read-only*) erstellen. Den Token selbst eintippen und nirgends speichern oder weitergeben.
@@ -115,8 +115,15 @@ Repository noch in der ZIP.
 
 ## Gut zu wissen
 
-- **Gratis-Konto:** Laut PythonAnywhere läuft die Gratis-Web-App eine begrenzte Zeit (bisher 3 Monate). Auf der
-  **Web**-Seite gibt es einen Knopf zum Verlängern – vor der Präsentation kurz prüfen.
+- **Gratis-Konto:** Die Gratis-Web-App läuft zurzeit **einen Monat**. Auf der **Web**-Seite den gelben Knopf
+  **«Run until 1 month from today»** klicken, um zu verlängern (PythonAnywhere schickt eine Woche vorher eine Mail).
+  Vor der Präsentation kurz prüfen.
+- **Nur 2 Konsolen:** Gratis-Konten dürfen höchstens 2 Bash-Konsolen gleichzeitig offen haben. Hängt eine Konsole
+  (Eingaben kommen nicht an), unter **Consoles** eine andere öffnen oder die hängende schliessen.
+- **Einfügen in die Konsole** funktioniert nicht in jedem Browser. Deshalb ist Variante A ohne Token (öffentliches
+  Repository) am einfachsten.
+- **Passwortschutz:** Unter **Web → Security → Password protection** lässt sich die ganze Seite mit Benutzername und
+  Passwort schützen, z.B. bis zur Präsentation. Die Zugangsdaten dann gezielt ans Team und an die Dozentin geben.
 - **Demo-Modus ist öffentlich:** Wer den Link kennt, kann sich mit jeder `@muster-ag.ch`-Adresse anmelden und die
   Daten zurücksetzen. Mit den fiktiven Demo-Daten ist das unproblematisch. **Keine echten Personendaten erfassen.**
 - **Uhrzeit:** Die App rechnet immer in Schweizer Zeit, auch wenn der Server in UTC läuft. Der Bestellschluss 10:00 stimmt also.
